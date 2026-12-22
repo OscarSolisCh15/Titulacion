@@ -1,0 +1,2 @@
+\newcommand{\capCincoPago}{130,000}
+\newcommand{\capCincoPerdidas}{209,000}

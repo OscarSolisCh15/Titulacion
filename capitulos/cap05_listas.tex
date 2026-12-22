@@ -1,0 +1,338 @@
+% Capitulo 5. Funcion comprometida en el registro: portafolio_polizas()
+\chapter{Listas y diccionarios}
+\label{cap:listas}
+\input{salidas/cap05/cifras.txt}
+
+Es lunes y sobre tu escritorio hay una cartera de cinco pólizas de auto y los cuatro
+siniestros de la semana. Las pérdidas suman \capCincoPerdidas{} pesos. ¿Cuánto tiene que
+pagar la aseguradora?
+
+La respuesta es \capCincoPago{} pesos, pero llegar a ella no es solo cuestión de fórmulas.
+La del pago ya la tienes, desde el capítulo~\ref{cap:condicionales}. Lo que falta es
+encontrar, para cada siniestro, la póliza que le toca: su deducible, su cobertura y si
+estaba vigente. Es un problema de \emph{organización}.
+
+Hasta ahora cada variable guardaba un dato. Cinco pólizas con seis datos cada una
+necesitarían treinta variables, y una cartera real tiene miles de pólizas. En este capítulo
+verás dos estructuras que guardan muchos datos bajo un solo nombre: las listas y los
+diccionarios.
+
+\begin{nota}{Datos ficticios}
+La cartera de este capítulo es inventada. Sus montos están elegidos para que las cuentas se
+puedan seguir a mano y no representan los de ninguna aseguradora.
+\end{nota}
+
+\section{Por qué una cartera necesita estructura}
+
+En el pizarrón escribimos $X_1, X_2, \dots, X_N$, y el subíndice resuelve el problema: hay
+tantas variables como hagan falta y todas se tratan igual. Una \textbf{lista} es la versión
+computacional de esa idea.
+
+Una póliza es otra cosa. No es una sucesión de valores parecidos, sino un conjunto de
+atributos distintos, cada uno con nombre: la edad, el deducible, la prima. No tiene sentido
+sumarlos ni ordenarlos entre sí. Para eso está el \textbf{diccionario}.
+
+Una cartera combina ambas: muchas pólizas parecidas, cada una con atributos distintos.
+
+\section{Notación}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Símbolo & En Python & Significado \\
+\midrule
+$x$ & \codigo{x} & Edad del asegurado \\
+$d$ & \codigo{d} & Deducible \\
+$u$ & \codigo{u} & Pérdida máxima cubierta \\
+$P$ & \codigo{P} & Prima \\
+$X$ & \codigo{X} & Monto de una pérdida \\
+$S$ & \codigo{S} & Pago total de la cartera en el periodo \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definicion}{pérdida agregada}
+Si en un periodo ocurren $N$ siniestros y $Y_j$ es lo que se paga por el $j$-ésimo, el pago
+total de la cartera es \cite{klugman}
+\begin{equation}
+  S = Y_1 + Y_2 + \cdots + Y_N = \sum_{j=1}^{N} Y_j,
+  \label{eq:agregada}
+\end{equation}
+con $S = 0$ si $N = 0$.
+\end{definicion}
+
+Observa que $x$ y $X$ aparecen en la misma tabla. Como Python distingue mayúsculas de
+minúsculas, la notación se conserva sin problema.
+
+\section{Listas: una sucesión con orden}
+
+Una lista se escribe entre corchetes. Cada elemento ocupa una posición, llamada
+\textbf{índice}:
+
+\programa{cap05}{listas}
+
+\begin{itemize}
+  \item Los índices \textbf{empiezan en cero}. El elemento que en matemáticas llamas $X_1$
+        es \codigo{X[0]}.
+  \item Los índices negativos cuentan desde el final: \codigo{primas[-1]} es la última.
+  \item \codigo{primas[1:3]} es una \textbf{rebanada}. Igual que \codigo{range}, no incluye
+        el último valor.
+  \item \codigo{append} agrega un elemento al final. La lista crece sola; no hay que
+        declarar su tamaño.
+\end{itemize}
+
+\codigo{len}, \codigo{sum} y \codigo{max} recorren la lista por ti. Son los acumuladores del
+capítulo~\ref{cap:ciclos}, ya escritos. También existen \codigo{min} y \codigo{sorted}, que
+devuelve una lista ordenada sin alterar la original.
+
+\subsection{El límite de las listas}
+
+Podríamos guardar la cartera en varias listas: una de claves, otra de primas, otra de
+edades. La posición diría qué dato es de quién. Funciona hasta que alguien ordena una:
+
+\programa{cap05}{paralelas}
+
+La prima de A-002 era 6\,100. Al ordenar las primas se rompió la correspondencia y ahora el
+programa le asigna la de otra póliza, sin ningún aviso. Los datos que pertenecen a la misma
+póliza deben viajar juntos.
+
+\section{Diccionarios: datos con nombre}
+
+Un diccionario guarda parejas de \textbf{clave} y \textbf{valor}. En lugar de preguntar por
+una posición, preguntas por un nombre:
+
+\programa{cap05}{diccionario}
+
+Los campos conservan los símbolos del libro: \codigo{x}, \codigo{d}, \codigo{u} y
+\codigo{P}. El operador \codigo{in} pregunta si un campo existe.
+
+¿Qué pasa si pides un campo que no está?
+
+\programa{cap05}{error_campo}
+
+Con corchetes, el programa se detiene. Con \codigo{get}, devuelve el valor alterno que le
+indiques. No son intercambiables. Si el dato es indispensable, como el deducible, usa
+corchetes: conviene enterarse de que falta. Reserva \codigo{get} para cuando la ausencia
+sea normal.
+
+\section{La cartera: una lista de diccionarios}
+
+Con las dos piezas ya se puede escribir la cartera completa. La guardamos en su propio
+archivo, \codigo{cartera_ejemplo.py}, para usarla en todos los programas del capítulo:
+
+\lstinputlisting{ejemplos/cap05/cartera_ejemplo.py}
+
+Los siniestros son parejas escritas entre paréntesis, llamadas \textbf{tuplas}. Una tupla se
+parece a una lista, pero no se puede modificar después de creada. Es adecuada para un hecho
+que ya ocurrió.
+
+Un \codigo{for} recorre la cartera póliza por póliza:
+
+\programa{cap05}{recorrer}
+
+\subsection{Seleccionar y transformar}
+
+Dos operaciones aparecen en casi cualquier análisis de cartera: quedarse con las pólizas que
+cumplen una condición y extraer un dato de cada una. Python las escribe casi como un
+conjunto en matemáticas:
+
+\programa{cap05}{comprension}
+
+Se llaman \textbf{listas por comprensión}. Compara la primera con la notación de conjuntos:
+\[
+  \{\, p \in \text{polizas} : p \text{ está vigente} \,\}.
+\]
+Lo que va antes del \codigo{for} es lo que se guarda; el \codigo{if} es la condición. Si la
+expresión no cabe cómodamente en una línea, es mejor escribir un ciclo normal.
+
+\subsection{Contar por categoría}
+
+Un diccionario también sirve como tabla de frecuencias. Aquí las claves son los tramos que
+devuelve \codigo{clasificar_riesgo}, y los valores, cuántas pérdidas cayeron en cada uno:
+
+\programa{cap05}{conteo}
+
+Este es un buen uso de \codigo{get}: la primera vez que aparece un tramo, todavía no está en
+el diccionario y su cuenta debe empezar en cero. El método \codigo{items} recorre claves y
+valores a la vez.
+
+\needspace{8\baselineskip}
+\section{De la fórmula a la función}
+
+Para pagar un siniestro hay que encontrar la póliza por su clave. Con una lista habría que
+revisarlas una por una. Con un diccionario cuyas claves sean las de las pólizas, basta
+pedirla: \codigo{portafolio["A-002"]}. La función registrada de este capítulo construye esa
+estructura.
+
+\subsection{Versión mínima}
+
+\programa{cap05}{version_minima}
+
+Entraron tres pólizas y salieron dos. Un diccionario no admite claves repetidas: al asignar
+A-001 por segunda vez, la primera se perdió. Nadie avisó, y la cartera tiene ahora una prima
+equivocada.
+
+\subsection{Versión con validación}
+
+\programa{cap05}{error_validacion}
+
+Una clave repetida puede ser un error de captura o una póliza duplicada. La función no puede
+saber cuál, así que se detiene y deja la decisión a una persona.
+
+\subsection{Versión final}
+
+La versión de la biblioteca, en el archivo \codigo{cartera.py}, revisa además que cada póliza
+esté completa:
+
+\lstinputlisting[firstline=15,lastline=40]{actuaria_tools/cartera.py}
+
+La penúltima instrucción guarda \codigo{dict(poliza)}, que es una \emph{copia} de la póliza.
+Así, un cambio en el portafolio no altera los datos originales. En los errores frecuentes
+verás por qué importa.
+
+Con el portafolio armado, las otras funciones son breves. La primera suma las primas de las
+pólizas vigentes, y la segunda paga un siniestro:
+
+\lstinputlisting[firstline=43,lastline=52]{actuaria_tools/cartera.py}
+
+\lstinputlisting[firstline=55,lastline=72]{actuaria_tools/cartera.py}
+
+El cálculo del pago no se repite: \codigo{pago_poliza} localiza los datos y le deja la
+cuenta a \codigo{pago_siniestro}.
+
+\subsection{La semana completa}
+
+Ya podemos responder la pregunta del inicio. El ciclo es la suma de la
+ecuación~\eqref{eq:agregada}, un siniestro por vuelta:
+
+\programa{cap05}{semana}
+
+Dos siniestros no generan pago: A-003 no estaba vigente y la segunda pérdida de A-002 no
+supera su deducible. Fíjate también en el último renglón. Un solo siniestro de A-005 cuesta
+más que todas las primas juntas. Con cinco pólizas, una mala semana basta para arruinar a
+la aseguradora. Por eso las carteras son grandes, y en el capítulo~13 mediremos ese efecto
+con simulación.
+
+\needspace{20\baselineskip}
+\section{Errores frecuentes}
+
+\begin{errorfrecuente}{contar desde uno (herencia de C++ y de los subíndices)}
+En C++ los arreglos también empiezan en cero, y el programa \codigo{ArregloSiniestros.cpp}
+del material previo de este curso los recorre bien, desde \codigo{i = 0}. El error aparece al
+traducir $X_1, \dots, X_n$ de forma literal:
+\programa{cap05}{error_indice}
+Se saltó el primer siniestro y buscó uno que no existe. En Python el programa se detiene; en
+C++, leer fuera del arreglo no se revisa y puede devolver cualquier número. \textbf{Cómo
+evitarlo:} recorre los valores directamente, con \codigo{for X in siniestros}.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{creer que \texttt{=} copia una lista}
+\programa{cap05}{error_alias}
+\codigo{con_aumento = primas} no crea otra lista, sino otro nombre para la misma. Lo que
+cambias con uno se ve con el otro. \textbf{Cómo evitarlo:} copia con \codigo{list(...)} o
+\codigo{dict(...)} antes de modificar.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{borrar elementos mientras se recorre la lista}
+\programa{cap05}{error_borrar}
+Quedó un cero. Al borrar el primero, los demás se recorrieron un lugar, y el ciclo saltó el
+siguiente. \textbf{Cómo evitarlo:} no borres; construye una lista nueva con lo que quieres
+conservar.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{equivocarse en el nombre de un campo}
+\programa{cap05}{error_nombre}
+Queríamos dar de baja la póliza, pero asignar a un campo inexistente lo \emph{crea}. La
+póliza sigue vigente y ahora tiene un campo de más. \textbf{Cómo detectarlo:} después de
+modificar un dato, vuelve a leerlo. \textbf{Cómo evitarlo:} haz los cambios importantes con
+una función que revise que el campo ya exista.
+\end{errorfrecuente}
+
+Solo el primero produce un mensaje. En una cartera de miles de pólizas, los otros tres pueden
+pasar meses sin que nadie los note.
+
+\section{Ejercicios}
+
+Todos usan la cartera de \codigo{cartera_ejemplo.py}, salvo que se indique otra cosa. Las
+soluciones están en el apéndice~\ref{ap:soluciones}.
+
+\ejercicio{Perfil de la cartera}
+Calcula la edad promedio y la prima promedio de las pólizas vigentes. Usa listas por
+comprensión y una función \codigo{promedio} que rechace una lista vacía.
+
+\ejercicio{Primas por deducible}
+Construye un diccionario cuyas claves sean los deducibles y cuyos valores sean la prima total
+de las pólizas vigentes con ese deducible. Imprímelo ordenado de menor a mayor deducible.
+
+\ejercicio{El peor caso}
+Si cada póliza vigente tuviera un siniestro mayor o igual que su $u$, ¿cuánto pagaría la
+aseguradora? ¿Qué póliza representa el mayor pago posible? \emph{Sugerencia:} \codigo{max}
+acepta una función en el parámetro \codigo{key}, que le dice con qué criterio comparar.
+
+\ejercicio{Reescritura desde C++}
+Este es el núcleo de \codigo{VectorSiniestros.cpp}:
+
+\begin{lstlisting}[language=C++]
+vector<double> siniestros;
+for (int i = 0; i < n; i++) {
+    cin >> monto;
+    siniestros.push_back(monto);
+}
+for (int i = 0; i < siniestros.size(); i++) {
+    suma += siniestros[i];
+}
+double promedio = suma / siniestros.size();
+\end{lstlisting}
+
+Escribe en Python \codigo{resumen(montos)}, que devuelva un \emph{diccionario} con el número
+de siniestros, el total, el promedio y el máximo. Pruébala con los montos de la semana. ¿Qué
+función de Python hace el papel de \codigo{push_back}? ¿La necesitaste?
+
+\ejercicio{Detección de errores}
+El siguiente programa debería mostrar la prima de toda la cartera y la que queda al dar de
+baja una póliza. Contiene \textbf{tres} problemas y Python no señala ninguno.
+
+\programa{cap05}{error_ejercicio5}
+
+¿Qué tiene de imposible el resultado? Encuentra los tres problemas y corrígelos.
+
+\section{Cierre}
+
+Una lista responde «¿cuál sigue?» y un diccionario responde «¿cuánto vale esto?». Una
+cartera necesita las dos preguntas, y casi toda la información de una aseguradora se puede
+pensar como una combinación de ambas.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Concepto de programación & Aplicación actuarial \\
+\midrule
+Lista & Siniestros $X_1, \dots, X_N$ de un periodo \\
+Diccionario & Atributos de una póliza \\
+Lista de diccionarios & Cartera de pólizas \\
+Diccionario de diccionarios & Portafolio con búsqueda por clave \\
+Lista por comprensión & Seleccionar pólizas vigentes \\
+Conteo con \codigo{get} & Frecuencia de siniestros por tramo \\
+Copia con \codigo{dict} & Proteger los datos originales \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Funciones añadidas a \texttt{actuaria\_tools}}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Función en \codigo{cartera.py} & Qué hace \\
+\midrule
+\codigo{portafolio_polizas(polizas)} & Valida la cartera y la organiza por clave \\
+\codigo{prima_total(portafolio)} & Suma las primas de las pólizas vigentes \\
+\codigo{pago_poliza(portafolio, clave, X)} & Pago por una pérdida de una póliza \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con este capítulo termina la primera parte. Ya sabes guardar datos, decidir, repetir,
+encapsular y organizar. Escribimos la cartera a mano, dentro del programa, y eso solo es
+razonable con cinco pólizas. En la segunda parte los datos vendrán de donde vienen en la
+práctica: de archivos.

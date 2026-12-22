@@ -155,3 +155,33 @@ pide recargo no recibe uno sin saberlo.
 \programa{cap04}{solucion_5}
 La señal de alarma es que ambos valores presentes son \emph{mayores} que los pagos. Con una
 tasa positiva, eso es imposible.
+
+\needspace{12\baselineskip}
+\section{Capítulo \ref{cap:listas}: Listas y diccionarios}
+
+\solucion{5.1}{Perfil de la cartera}
+\programa{cap05}{solucion_1}
+
+\solucion{5.2}{Primas por deducible}
+\programa{cap05}{solucion_2}
+Es el patrón de conteo del capítulo, pero en lugar de sumar 1 se suma la prima.
+
+\solucion{5.3}{El peor caso}
+\programa{cap05}{solucion_3}
+El mayor pago posible depende de $u - d$, no solo de $u$. Se entrega \codigo{pago_maximo} sin
+paréntesis, igual que en el capítulo~\ref{cap:funciones}.
+
+\solucion{5.4}{Reescritura desde C++}
+\programa{cap05}{solucion_4}
+El equivalente de \codigo{push_back} es \codigo{append}. Aquí no hizo falta, porque la lista
+llega completa y \codigo{sum} y \codigo{max} la recorren.
+
+\solucion{5.5}{Detección de errores}
+Es imposible que toda la cartera valga menos que la cartera sin una póliza. Los problemas son:
+\begin{enumerate}
+  \item \codigo{vigentes = primas} no copia. Al borrar A-003 de uno, desaparece del otro.
+  \item \codigo{range(1, len(claves))} se salta la primera póliza, que está en la posición 0.
+  \item \codigo{primas.get(claves[k], 0)} oculta que A-003 ya no está. Con corchetes, el
+        programa se habría detenido ahí y el primer error habría quedado a la vista.
+\end{enumerate}
+\programa{cap05}{solucion_5}

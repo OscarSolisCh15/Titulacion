@@ -1,0 +1,4 @@
+n 4
+total 209000
+promedio 52250.0
+maximo 135000

@@ -35,6 +35,7 @@ actuaria_tools/           Biblioteca Python que el libro construye
   tasas.py                Capitulo 1
   riesgo.py               Capitulo 2
   acumulacion.py          Capitulos 3 y 4
+  cartera.py              Capitulo 5
 ejemplos/capNN/           Programas de ejemplo que el libro muestra
 salidas/capNN/            Lo que imprime cada ejemplo. Se genera, no se edita
 herramientas/salidas.py   Ejecuta los ejemplos y genera o comprueba salidas/

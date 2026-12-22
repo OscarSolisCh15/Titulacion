@@ -10,6 +10,7 @@ se conserva solo la ultima linea del mensaje de error.
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -33,9 +34,10 @@ def main():
     verificar = "--verificar" in sys.argv
     atrasadas = []
     programas = sorted((RAIZ / "ejemplos").glob("cap*/*.py"))
-    for programa in programas:
+    with ThreadPoolExecutor(os.cpu_count()) as grupo:
+        textos = list(grupo.map(ejecutar, programas))
+    for programa, texto in zip(programas, textos):
         destino = RAIZ / "salidas" / programa.parent.name / (programa.stem + ".txt")
-        texto = ejecutar(programa)
         if verificar:
             if not destino.exists() or destino.read_text() != texto:
                 atrasadas.append(str(destino.relative_to(RAIZ)))

@@ -1,0 +1,2 @@
+Edad promedio:  48.0
+Prima promedio: 5650.0

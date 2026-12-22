@@ -1,0 +1,6 @@
+A-002  perdida   45,000  pago  35,000
+A-003  perdida   20,000  pago       0
+A-005  perdida  135,000  pago  95,000
+A-002  perdida    9,000  pago       0
+Pago total:  130,000
+Prima total: 22,600

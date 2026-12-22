@@ -8,6 +8,7 @@ from .acumulacion import (
     valor_futuro_pagos,
     valor_presente,
 )
+from .cartera import pago_poliza, portafolio_polizas, prima_total
 from .riesgo import clasificar_riesgo, indicadora, pago_siniestro
 from .tasas import (
     factor_descuento,

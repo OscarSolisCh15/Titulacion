@@ -1,7 +1,7 @@
 # Sin cache: evita verificar una version anterior de la biblioteca
 export PYTHONDONTWRITEBYTECODE = 1
 
-MODULOS = actuaria_tools/tasas.py actuaria_tools/riesgo.py actuaria_tools/acumulacion.py
+MODULOS = actuaria_tools/tasas.py actuaria_tools/riesgo.py actuaria_tools/acumulacion.py actuaria_tools/cartera.py
 
 .PHONY: verificar salidas libro todo limpiar
 
