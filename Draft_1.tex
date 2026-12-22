@@ -42,16 +42,39 @@
 % FORMATO DEL TÍTULO
 %-----------------------------------------------------
 \makeatletter
-\renewcommand{\maketitle}{
-\begin{center}
-\vspace{2ex}
-{\huge \textsc{\@title}}
-\vspace{1ex}
-\\
-\linia\\
-\@author \hfill \@date
-\vspace{4ex}
-\end{center}
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+    \definecolor{marino}{HTML}{102D50}
+    \definecolor{azul}{HTML}{365F85}
+    \color{marino}\raggedright
+    \noindent\rule{\linewidth}{1.5pt}\par
+    \vspace{4mm}
+    {\large\bfseries Facultad de Ciencias\hfill
+      \textcolor{azul}{Licenciatura en Actuaría}\par}
+    \vspace{44mm}
+    {\color{azul}\bfseries PROGRAMACIÓN I\par}
+    \vspace{4mm}
+    {\fontsize{34}{35}\selectfont\bfseries \@title\par}
+    \vspace{12mm}
+    \begin{tikzpicture}[x=0.997mm,y=1mm]
+      % Curva de campana y barras de frecuencia
+      \foreach \i in {2,6,...,158}{
+        \fill[azul!15] (\i-1.5,0) rectangle
+          (\i+1.5,{25*exp(-((\i-80)^2)/900)});
+      }
+      \draw[azul,line width=1pt,domain=0:160,samples=121]
+        plot (\x,{25*exp(-((\x-80)^2)/900)});
+    \end{tikzpicture}\par
+    \vfill
+    {\color{azul}\bfseries AUTOR\par}
+    \vspace{2mm}
+    {\LARGE\bfseries \@author\par}
+    \vspace{3mm}
+    {\large Servicio Social: Apoyo a la Docencia y Asesoría Académica\par}
+    \vspace{20mm}
+    \rule{\linewidth}{0.6pt}\par
+    \hfill{\large\bfseries \@date}\par
+  \end{titlepage}%
 }
 \makeatother
 
@@ -100,11 +123,9 @@
 \begin{document}
 %=====================================================
 
-\title{Programación en C++ para alumnos de la Facultad de Ciencias\\}
-
-\author{Oscar Roberto Solis Chávez\\
-Servicio Social: Apoyo a la Docencia y Asesoría Académica}
-
+\title{Programación en C++\\[2mm]
+  {\fontsize{19}{22}\selectfont\mdseries para alumnos de la Facultad de Ciencias}}
+\author{Oscar Roberto Solis Chávez}
 \date{Enero 2026}
 
 \maketitle
