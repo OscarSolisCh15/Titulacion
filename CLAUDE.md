@@ -34,7 +34,7 @@ actuaria_tools/           Biblioteca Python que el libro construye
   __init__.py
   tasas.py                Capitulo 1
   riesgo.py               Capitulo 2
-  acumulacion.py          Capitulo 3
+  acumulacion.py          Capitulos 3 y 4
 ejemplos/capNN/           Programas de ejemplo que el libro muestra
 salidas/capNN/            Lo que imprime cada ejemplo. Se genera, no se edita
 herramientas/salidas.py   Ejecuta los ejemplos y genera o comprueba salidas/
@@ -92,6 +92,8 @@ alguna, pregunta antes de actuar.
 | $u$ | `u` | Pérdida máxima cubierta |
 | $P$ | `P` | Prima |
 | $n$ | `n` | Plazo en periodos |
+| $C$ | `C` | Capital inicial |
+| $R$ | `R` | Pago periódico |
 
 **Colisión conocida:** `d` significa tasa de descuento en `tasas.py` y deducible
 en `riesgo.py`. Es una colisión real de la literatura actuarial. No se resuelve

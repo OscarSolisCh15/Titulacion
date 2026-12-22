@@ -1,0 +1,2 @@
+1,048.81
+ValueError: i debe ser mayor que -1

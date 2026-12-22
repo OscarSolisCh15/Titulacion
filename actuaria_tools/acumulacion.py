@@ -1,4 +1,4 @@
-"""Acumulacion de capital y de pagos periodicos (capitulo 3).
+"""Acumulacion de capital y de pagos periodicos (capitulos 3 y 4).
 
 La tasa i y el plazo n deben referirse al mismo periodo: si los pagos
 son mensuales, i es la tasa efectiva mensual y n el numero de meses.
@@ -65,3 +65,44 @@ def periodos_objetivo(C, i, objetivo):
         monto = monto * (1 + i)
         n = n + 1
     return n
+
+
+def factor_acumulacion(i, n):
+    """Factor (1 + i)^n. El plazo n puede ser fraccionario.
+
+    >>> factor_acumulacion(0.25, 2)
+    1.5625
+    >>> factor_acumulacion(0.25, 0)
+    1.0
+    >>> factor_acumulacion(-1.5, 0.5)
+    Traceback (most recent call last):
+        ...
+    ValueError: i debe ser mayor que -1
+    """
+    if i <= -1:
+        raise ValueError("i debe ser mayor que -1")
+    if n < 0:
+        raise ValueError("n no puede ser negativo")
+    return (1 + i) ** n
+
+
+def interes_compuesto(C, i, n):
+    """Monto de C a interes compuesto: C (1 + i)^n.
+
+    Devuelve capital mas intereses, no solo los intereses.
+
+    >>> interes_compuesto(1000, 0.25, 2)
+    1562.5
+    >>> round(interes_compuesto(1000, 0.21, 0.5), 2)
+    1100.0
+    """
+    return C * factor_acumulacion(i, n)
+
+
+def valor_presente(monto, i, n):
+    """Valor hoy de un monto que se paga dentro de n periodos.
+
+    >>> valor_presente(1562.5, 0.25, 2)
+    1000.0
+    """
+    return monto / factor_acumulacion(i, n)

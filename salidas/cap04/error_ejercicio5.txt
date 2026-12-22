@@ -1,0 +1,3 @@
+5459.334498069463
+8938.29710457776
+TypeError: unsupported operand type(s) for +: 'NoneType' and 'NoneType'

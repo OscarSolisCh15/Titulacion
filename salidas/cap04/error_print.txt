@@ -1,0 +1,3 @@
+1562.5
+1250.0
+TypeError: unsupported operand type(s) for +: 'NoneType' and 'NoneType'

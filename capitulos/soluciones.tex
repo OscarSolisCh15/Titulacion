@@ -121,3 +121,37 @@ El resultado debe ser mayor que 12\,000, porque los pagos ganan intereses. Los e
   \item \codigo{monto * i} conserva solo los intereses; el factor es \codigo{(1 + i)}.
 \end{enumerate}
 \programa{cap03}{solucion_5}
+
+\needspace{12\baselineskip}
+\section{Capítulo \ref{cap:funciones}: Funciones y modularidad}
+
+\solucion{4.1}{Descontar con $d$}
+\programa{cap04}{solucion_1}
+Debe rechazar $d \ge 1$. Con $d = 1$ el valor presente sería cero para cualquier monto, y
+con $d > 1$ el factor $1 - d$ sería negativo.
+
+\solucion{4.2}{Un factor con opción}
+\programa{cap04}{solucion_2}
+Los dos montos coinciden con los del capítulo~\ref{cap:ciclos}. Con $i = 0$ la fórmula
+divide entre cero, pero el valor correcto es $n$: sin intereses, $n$ pagos de 1 suman $n$.
+
+\solucion{4.3}{Régimen mixto}
+La primera columna de montos es el régimen mixto y la segunda, el compuesto:
+\programa{cap04}{solucion_3}
+Con plazos enteros coinciden. Con una fracción, el mixto es mayor, porque en plazos menores
+de un periodo el interés simple supera al compuesto. Le conviene a quien presta.
+
+\solucion{4.4}{Reescritura desde C++}
+\programa{cap04}{solucion_4}
+Con $\theta = 0$ la función devuelve la prima pura, igual que el programa original. Quien no
+pide recargo no recibe uno sin saberlo.
+
+\solucion{4.5}{Detección de errores}
+\begin{enumerate}
+  \item El factor de descuento es \codigo{1 / (1 + i)}, no \codigo{1 + i}.
+  \item La función imprime en lugar de devolver. Es el único error que Python detecta.
+  \item En las llamadas, la tasa y el plazo están invertidos.
+\end{enumerate}
+\programa{cap04}{solucion_5}
+La señal de alarma es que ambos valores presentes son \emph{mayores} que los pagos. Con una
+tasa positiva, eso es imposible.
