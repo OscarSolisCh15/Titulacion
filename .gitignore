@@ -1,0 +1,23 @@
+# Archivos auxiliares de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# Directorios temporales
+build/
+__pycache__/
+.venv/
+
+# Información privada
+.env
+documentos_personales/
