@@ -1,0 +1,2 @@
+n =    100: 3,149.50, error estandar 104.21
+n = 10,000: 2,979.79, error estandar 11.49

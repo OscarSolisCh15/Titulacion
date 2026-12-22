@@ -1,0 +1,2 @@
+\newcommand{\capTreceMedia}{693,000}
+\newcommand{\capTreceAlto}{1,056,000}

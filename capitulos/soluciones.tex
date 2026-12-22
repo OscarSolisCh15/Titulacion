@@ -5,7 +5,7 @@
 Cada solución es \emph{una} respuesta posible. Si la tuya es distinta y da los mismos
 resultados, incluidos los casos frontera, también es correcta.
 
-\newcommand{\solucion}[2]{\par\bigskip\needspace{4\baselineskip}%
+\newcommand{\solucion}[2]{\par\bigskip\needspace{8\baselineskip}%
   \noindent\textbf{\color{azul}#1. #2.}\ }
 
 \needspace{12\baselineskip}
@@ -251,3 +251,34 @@ función que se le entrega.
         el VPN por $v$, que nunca es cero, así que la raíz no se mueve.
 \end{enumerate}
 \programa{cap11}{solucion_5}
+
+\needspace{12\baselineskip}
+\section{Capítulo \ref{cap:simulacion}: Simulación estocástica}
+
+\solucion{13.1}{¿Alcanzan las primas?}
+\programa{cap13}{solucion_1}
+Cobrar solo la prima de riesgo es perder dinero casi la mitad de los años. Esa es la razón de los recargos de
+seguridad.
+
+\solucion{13.2}{El precio del deducible}
+\programa{cap13}{solucion_2}
+Con la misma semilla, las tres carteras sufren exactamente las mismas pérdidas. Las diferencias se deben solo al
+deducible y no al azar.
+
+\solucion{13.3}{Colas pesadas}
+\programa{cap13}{solucion_3}
+Las medias son compatibles, dado su error, pero el percentil 99 de la Pareto es mucho mayor. Dos carteras con la
+misma prima de riesgo pueden necesitar capitales muy distintos.
+
+\solucion{13.4}{Reescritura desde C++}
+\programa{cap13}{solucion_4}
+Cada siniestro es uniforme entre 1\,000 y 5\,000, así que el valor exacto es el punto medio, 3\,000. Con la semilla
+como parámetro, cualquiera puede reproducir el cálculo; con la hora, ni siquiera quien lo hizo.
+
+\solucion{13.5}{Detección de errores}
+\begin{enumerate}
+  \item El generador se crea dentro del ciclo. Por eso todas las simulaciones son iguales.
+  \item Multiplica $N$ por un solo pago en lugar de sumar $N$ pagos distintos.
+  \item Toma la posición 4\,950 de una lista sin ordenar, que no es un percentil sino un valor cualquiera.
+\end{enumerate}
+\programa{cap13}{solucion_5}

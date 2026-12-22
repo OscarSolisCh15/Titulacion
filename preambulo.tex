@@ -98,3 +98,11 @@
 \renewcommand{\theejercicio}{\thechapter.\arabic{ejercicio}}
 \newcommand{\ejercicio}[1]{\par\medskip\refstepcounter{ejercicio}%
   \noindent\textbf{\color{azul}Ejercicio \theejercicio. #1.}\ }
+
+% Indice: espacio para numeros de seccion de dos cifras, como 13.10
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\l@chapter}{1.5em}{2em}{}{\PackageWarning{preambulo}{No se ajusto el indice}}
+\renewcommand*{\l@section}{\@dottedtocline{1}{1.5em}{2.8em}}
+\renewcommand*{\l@subsection}{\@dottedtocline{2}{4.3em}{3.4em}}
+\makeatother

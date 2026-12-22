@@ -1,0 +1,2 @@
+N * Y:   media    687,961  desviacion  748,744
+Suma:    media    692,675  desviacion  142,985

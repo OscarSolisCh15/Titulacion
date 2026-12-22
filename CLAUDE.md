@@ -37,6 +37,7 @@ actuaria_tools/           Biblioteca Python que el libro construye
   acumulacion.py          Capitulos 3 y 4
   cartera.py              Capitulo 5
   flujos.py               Capitulo 11
+  simulacion.py           Capitulo 13
   verificacion.py         Capitulo 7
   __main__.py             Capitulo 7: python -m actuaria_tools
 pyproject.toml            Hace instalable la biblioteca (capitulo 7)

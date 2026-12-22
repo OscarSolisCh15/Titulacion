@@ -1,0 +1,7 @@
+E[S] estimada:     692,675.29
+Intervalo 95 %:    689,872.77 a 695,477.80
+E[S] exacta:       696,715.78
+Prima de riesgo:       692.68 por poliza
+Percentil 50%:     686,894.64
+Percentil 95%:     938,965.13
+Percentil 99%:   1,055,538.51

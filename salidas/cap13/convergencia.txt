@@ -1,0 +1,4 @@
+Valor exacto: 13,934.32
+n =     100:  14,878.41  error estandar 1,411.85
+n =  10,000:  13,615.30  error estandar   145.51
+n = 400,000:  13,886.95  error estandar    23.16

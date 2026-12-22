@@ -4,3 +4,4 @@ actuaria_tools.riesgo: 9 ejemplos correctos
 actuaria_tools.acumulacion: 14 ejemplos correctos
 actuaria_tools.cartera: 11 ejemplos correctos
 actuaria_tools.flujos: 8 ejemplos correctos
+actuaria_tools.simulacion: 13 ejemplos correctos

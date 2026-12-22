@@ -13,6 +13,13 @@ from .acumulacion import (
 from .cartera import pago_poliza, portafolio_polizas, prima_total
 from .flujos import biseccion, convexidad, duracion, tir, vpn
 from .riesgo import clasificar_riesgo, indicadora, pago_siniestro
+from .simulacion import (
+    estimar_media,
+    percentil,
+    simular_cartera,
+    simular_exponencial,
+    simular_poisson,
+)
 from .tasas import (
     factor_descuento,
     fuerza_interes,

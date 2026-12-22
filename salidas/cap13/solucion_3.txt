@@ -1,0 +1,2 @@
+Exponencial  media      994,501 (error  1,994)  p99    1,499,542
+Pareto       media      991,640 (error  2,730)  p99    1,809,584
