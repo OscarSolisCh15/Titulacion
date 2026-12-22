@@ -159,25 +159,22 @@ cruzado de dos páginas que cumple con lo comprometido en el registro.
 
 ---
 
-## Decisiones de formato: PENDIENTES
+## Decisiones de formato
 
-> **El formato visual y el registro del texto todavía no están definidos.**
-> Si una tarea depende de alguno de estos puntos, **pregunta antes de escribir**.
-> No elijas por tu cuenta ni asumas que lo que ya existe es definitivo.
+Definidas por el autor y aplicadas desde el capítulo 1. Valen para los trece
+capítulos. No las cambies sin preguntar.
 
-Puntos abiertos:
-
-- **Clase del documento.** `article` (como `Draft_1.tex`) o `report` con capítulos.
-- **Registro del texto.** `Draft_1.tex` usa un tono académico formal y distante.
-  Hay que decidir si el libro nuevo mantiene ese registro o adopta uno más
-  cercano al estudiante. Es una decisión de autor, no de estilo tipográfico.
-- **Cierre de capítulo.** `Draft_1.tex` cierra con "Objetivos de aprendizaje del
-  capítulo" en lista numerada. La alternativa es una tabla resumen. Decidir una y
-  aplicarla a los trece.
-- **Cajas didácticas.** Si se usan cajas `tcolorbox` con color, o un estilo plano
-  como el de `Draft_1.tex`.
-- **Tipografía.** `Draft_1.tex` usa `tgheros` sans para todo el documento.
-- **Paleta.** Si se usa el azul y oro institucionales de la portada de registro.
+- **Clase del documento.** `report`, con partes y capítulos.
+- **Registro del texto.** Cercano al estudiante: se le habla de tú, sin perder
+  rigor matemático. No se sigue el tono formal de `Draft_1.tex`.
+- **Cierre de capítulo.** Tabla resumen (concepto de programación ↔ aplicación
+  actuarial) y lista de funciones añadidas a la biblioteca. No se usa la lista de
+  "Objetivos de aprendizaje".
+- **Cajas didácticas.** `tcolorbox` sobrias, con fondo claro y línea lateral. Solo
+  tres tipos, definidos en `preambulo.tex`: `definicion`, `nota` y `errorfrecuente`.
+- **Tipografía.** Latin Modern con serifas para texto y fórmulas.
+- **Paleta.** Azul y oro de la portada de registro: `1E325A` (azul), `34568B`
+  (azul medio), `BD9423` (oro) y `F5F5F5` (fondo).
 
 ---
 
