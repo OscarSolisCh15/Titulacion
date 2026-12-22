@@ -1,0 +1,3 @@
+Con 500: 31 pagos
+Con 400: 47 pagos
+Interes del primer mes: 300.0

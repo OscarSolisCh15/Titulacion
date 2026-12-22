@@ -61,14 +61,14 @@
   breaklines=true,
   frame=lines,
   rulecolor=\color{azulmedio},
-  aboveskip=1em,
-  belowskip=1em
+  aboveskip=0.7em,
+  belowskip=0.7em
 }
 \lstdefinestyle{salida}{
   language={},
   frame=none,
   backgroundcolor=\color{fondo},
-  aboveskip=0.5em
+  aboveskip=0.3em
 }
 \newcommand{\codigo}[1]{\texttt{\detokenize{#1}}}
 % \programa{capitulo}{nombre}: codigo de ejemplos/ seguido de su salida real
@@ -80,13 +80,16 @@
   \noindent{\small\bfseries\color{azulmedio}Salida}\nopagebreak
   \lstinputlisting[style=salida]{salidas/#1/#2.txt}}
 
+% Plazo de una anualidad cierta: s_{\angl{n}}
+\newcommand{\angl}[1]{\overline{#1\mkern2mu}\mkern-1mu\vert}
+
 % --- Cajas didacticas ---
 \newtcolorbox{cajabase}[2]{
   enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
   colback=fondo, borderline west={3pt}{0pt}{#1},
   coltitle=#1, colbacktitle=fondo, fonttitle=\bfseries, title={#2},
   before skip=1.2em, after skip=1.2em}
-\newenvironment{definicion}[1]{\begin{cajabase}{azul}{Definición: #1}}{\end{cajabase}}
+\newenvironment{definicion}[1]{\par\needspace{9\baselineskip}\begin{cajabase}{azul}{Definición: #1}}{\end{cajabase}}
 \newenvironment{nota}[1]{\begin{cajabase}{azulmedio}{#1}}{\end{cajabase}}
 \newenvironment{errorfrecuente}[1]{\begin{cajabase}{oro!75!black}{Error frecuente: #1}}{\end{cajabase}}
 

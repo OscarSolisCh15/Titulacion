@@ -1,0 +1,374 @@
+% Capitulo 3. Funcion comprometida en el registro: capital_final()
+\chapter{Ciclos e iteración}
+\label{cap:ciclos}
+\input{salidas/cap03/cifras.txt}
+
+Decides ahorrar 2\,000 pesos al final de cada mes durante diez años, en un fondo que
+paga una tasa nominal del 9\,\% anual convertible mensualmente. ¿Cuánto tendrás al
+terminar? ¿Y cuánto de eso habrás puesto tú?
+
+Habrás depositado \capTresDepositos{} pesos y tendrás \capTresTotal. Los otros
+\capTresIntereses{} son intereses. Para llegar a ese número hay que hacer lo mismo 120
+veces: sumar los intereses del mes y agregar el depósito. La cuenta de un mes es
+trivial; hacer 120 seguidas sin equivocarse, no.
+
+Las computadoras son buenas justo en eso. En este capítulo aprenderás a pedirles que
+repitan una instrucción, ya sea un número fijo de veces o hasta que algo ocurra.
+
+\section{Por qué el tiempo necesita un ciclo}
+
+El interés compuesto se define paso a paso. El monto de hoy depende del monto de ayer, y
+el de ayer, del de anteayer. En el pizarrón solemos saltar directo a la fórmula
+$C(1+i)^n$ y olvidamos que detrás hay un proceso con $n$ pasos.
+
+En la computadora conviene recuperar ese proceso, por dos razones. La primera es que al
+recorrerlo se puede \emph{ver}: el saldo de cada mes, los intereses de cada periodo, el
+momento en que se alcanza una meta. La segunda es que la fórmula solo existe cuando todo
+es regular. Si la tasa cambia cada año o un depósito se salta, la fórmula ya no sirve y
+el proceso sí.
+
+\section{Notación}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Símbolo & En Python & Significado \\
+\midrule
+$C$ & \codigo{C} & Capital inicial \\
+$R$ & \codigo{R} & Monto de cada pago periódico \\
+$i$ & \codigo{i} & Tasa efectiva por periodo \\
+$n$ & \codigo{n} & Número de periodos \\
+$A(t)$ & \codigo{monto} & Monto acumulado al final del periodo $t$ \\
+$s_{\angl{n}}$ & --- & Valor futuro de $n$ pagos vencidos de 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El monto acumulado se define por una recurrencia, es decir, por una regla que obtiene
+cada valor a partir del anterior \cite{kellison}:
+\begin{equation}
+  A(0) = C, \qquad A(t) = A(t-1)\,(1+i), \quad t = 1, 2, \dots, n.
+  \label{eq:recurrencia}
+\end{equation}
+Al aplicarla $n$ veces se llega a la fórmula conocida, $A(n) = C(1+i)^n$.
+
+\begin{definicion}{valor futuro de pagos vencidos}
+Si se paga 1 al \emph{final} de cada uno de $n$ periodos, el valor acumulado en el
+momento del último pago es
+\begin{equation}
+  s_{\angl{n}} = (1+i)^{n-1} + (1+i)^{n-2} + \cdots + 1 = \frac{(1+i)^n - 1}{i},
+  \qquad i \neq 0.
+  \label{eq:sn}
+\end{equation}
+\end{definicion}
+
+\begin{nota}{La tasa y el plazo hablan del mismo periodo}
+En los capítulos anteriores, $i$ era anual. Aquí es la tasa \emph{del periodo}, sea cual
+sea. Si los pagos son mensuales, $i$ es mensual y $n$ cuenta meses. En el ejemplo del
+ahorro, la tasa mensual es $i^{(12)}/12 = 0.09/12$ y $n = 10 \times 12$.
+\end{nota}
+
+\section{\texttt{for}: repetir un número conocido de veces}
+
+Con lo que sabemos hasta ahora, tres años de interés compuesto se escriben así:
+
+\programa{cap03}{repetido}
+
+Funciona, pero con 120 meses nadie querría escribirlo ni revisarlo. La línea que se
+repite es siempre la misma, y eso es lo que aprovecha un ciclo \codigo{for}:
+
+\programa{cap03}{ciclo_for}
+
+La variable \codigo{t} toma los valores 1, 2 y 3, uno en cada vuelta. En cada una se
+ejecuta el bloque con sangría. Cuando se acaban los valores, el programa sigue con la
+primera línea sin sangría.
+
+Compara el código con la recurrencia~\eqref{eq:recurrencia}. La línea anterior al ciclo
+es $A(0) = C$. La línea dentro del ciclo es $A(t) = A(t-1)(1+i)$: a la derecha del
+\codigo{=}, \codigo{monto} todavía es el del periodo anterior; a la izquierda, ya es el
+nuevo. No necesitamos guardar los montos viejos.
+
+\subsection{\texttt{range} y su último valor}
+
+La función \codigo{range} produce los números que recorre el ciclo. El asterisco de este
+programa solo sirve para imprimirlos juntos:
+
+\programa{cap03}{rangos}
+
+La regla es que \textbf{el último valor nunca se incluye}. Con un solo argumento, empieza
+en cero; con tres, el tercero es el tamaño del paso. Para recorrer
+$t = 1, 2, \dots, n$ hay que escribir \codigo{range(1, n + 1)}.
+
+\subsection{Recorrer valores que no son consecutivos}
+
+Un \codigo{for} también recorre una colección de valores escrita entre paréntesis. Con
+eso podemos cumplir una promesa del capítulo~\ref{cap:variables}: las cinco líneas casi
+idénticas que comparaban frecuencias de capitalización se reducen a una.
+
+\programa{cap03}{frecuencias}
+
+Y también la del capítulo~\ref{cap:condicionales}: el pago esperado, un término por cada
+resultado del espacio muestral. Aquí cada elemento es una pareja $(x, \Pr(X = x))$, y el
+\codigo{for} la reparte en dos variables.
+
+\programa{cap03}{pago_esperado}
+
+El resultado es el mismo que obtuvimos escribiendo los cuatro términos. La diferencia es
+que este programa queda igual de corto con cuatro resultados que con cuatro mil.
+
+\subsection{El patrón del acumulador}
+
+Los programas anteriores comparten una estructura que vas a usar toda la carrera:
+
+\begin{enumerate}
+  \item \textbf{Antes} del ciclo, la variable recibe un valor inicial.
+  \item \textbf{Dentro}, se actualiza a partir de sí misma.
+  \item \textbf{Después}, contiene el resultado.
+\end{enumerate}
+
+Se llama \textbf{acumulador} y es la traducción de $\sum$ y de $\prod$. El valor inicial
+es el que no altera la operación: 0 para una suma y 1 para un producto. Si acumulas
+dinero, es el capital con el que empiezas.
+
+Este patrón resuelve lo que la fórmula no puede. Si un fondo rinde 8\,\%, 11\,\% y
+6\,\% en tres años consecutivos, no hay una sola $i$ que poner en $(1+i)^n$, pero el
+ciclo casi no cambia:
+
+\programa{cap03}{tasas_variables}
+
+\section{\texttt{while}: repetir hasta que algo ocurra}
+
+Cambiemos la pregunta. Ya no es cuánto habrá después de $n$ años, sino \emph{cuántos}
+años hacen falta para duplicar el capital. Ahora $n$ es la incógnita y no podemos usarla
+en un \codigo{range}. Para eso está \codigo{while}, que repite el bloque mientras una
+condición sea verdadera:
+
+\programa{cap03}{ciclo_while}
+
+La condición se revisa \emph{antes} de cada vuelta. Si ya es falsa al empezar, el bloque
+no se ejecuta ni una vez. Observa también que el monto alcanzado supera la meta: el
+ciclo avanza por años completos y se detiene en el primero que llega o se pasa.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \codigo{for} & \codigo{while} \\
+\midrule
+Úsalo cuando & sabes cuántas veces repetir & sabes cuándo detenerte \\
+Pregunta típica & ¿Cuánto tendré en $n$ periodos? & ¿Cuándo llego a la meta? \\
+Riesgo & Una vuelta de más o de menos & No terminar nunca \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Un ciclo dentro de otro}
+
+Las tablas de factores que aparecen al final de los libros de matemáticas financieras
+tienen dos entradas: el plazo y la tasa. Para construir una se necesita un ciclo dentro
+de otro:
+
+\programa{cap03}{anidados}
+
+Por cada valor de \codigo{n}, el ciclo interior recorre \emph{todas} las tasas. Con tres
+plazos y tres tasas, el bloque interior se ejecuta nueve veces. La indicación
+\codigo{end=""} evita que \codigo{print} cambie de renglón, y el \codigo{print()} vacío
+lo cambia al terminar cada fila.
+
+\section{De la fórmula a la función}
+
+\subsection{Versión mínima}
+
+El ciclo que ya conocemos, dentro de una función:
+
+\programa{cap03}{version_minima}
+
+El segundo resultado es engañoso. Un plazo de $-3$ debería significar regresar tres
+años, y el monto tendría que ser menor. Pero \codigo{range(1, -2)} no contiene ningún
+número, el ciclo no da ninguna vuelta y la función devuelve el capital intacto. No hubo
+error: el ciclo hizo exactamente lo que le pedimos, que fue nada.
+
+\subsection{Versión con validación}
+
+\programa{cap03}{error_validacion}
+
+\subsection{Versión final}
+
+En la biblioteca, \codigo{capital_final} vive en un archivo nuevo,
+\codigo{acumulacion.py}:
+
+\lstinputlisting[firstline=8,lastline=27]{actuaria_tools/acumulacion.py}
+
+El segundo doctest prueba $n = 0$. Con cero periodos no hay vueltas y el resultado debe
+ser el capital inicial. En un ciclo, cero vueltas es un caso frontera y merece su propia
+prueba.
+
+\subsection{Pagos periódicos}
+
+Volvamos al ahorro mensual. Cada mes ocurren dos cosas: el saldo gana intereses y
+después entra el depósito. La función es casi la misma, con un término más en el ciclo:
+
+\lstinputlisting[firstline=30,lastline=45]{actuaria_tools/acumulacion.py}
+
+Con ella respondemos la pregunta del inicio:
+
+\programa{cap03}{ahorro}
+
+¿Y si el depósito se hiciera al \emph{principio} de cada mes? Entonces ganaría intereses
+desde ese mismo mes. En la fórmula eso cambia $s_{\angl{n}}$ por
+$\ddot{s}_{\angl{n}} = (1+i)\,s_{\angl{n}}$. En el código cambia el orden: primero se
+suma el depósito y después se aplican los intereses.
+
+\programa{cap03}{vencidos_anticipados}
+
+La diferencia entre un pago vencido y uno anticipado es un par de paréntesis. Así de
+fácil es escribir uno queriendo el otro.
+
+\subsection{La meta}
+
+La tercera función envuelve el ciclo \codigo{while}:
+
+\lstinputlisting[firstline=48,lastline=67]{actuaria_tools/acumulacion.py}
+
+Aquí la validación es más que una cortesía. Con $i = 0$ el monto no crece, la condición
+nunca se vuelve falsa y el ciclo no termina. Exigir $i > 0$ es lo que garantiza que la
+función responda.
+
+\subsection{¿Ciclo o fórmula?}
+
+Si las dos dan lo mismo, conviene usar una para comprobar la otra:
+
+\programa{cap03}{formula_cerrada}
+
+La primera comparación es falsa, y ya sabes por qué: cada una de las 120 vueltas redondea
+un poco, y la fórmula redondea en otros puntos. Con \codigo{math.isclose} se confirma que
+la diferencia es despreciable.
+
+Cuando existe una fórmula cerrada, es más rápida y admite plazos fraccionarios, algo que
+\codigo{range} no acepta. El ciclo gana cuando las tasas o los pagos cambian, cuando te
+interesa el camino y no solo el final, o cuando buscas en qué momento sucede algo.
+
+\needspace{14\baselineskip}
+\section{Errores frecuentes}
+
+\begin{errorfrecuente}{quedarse una vuelta corto}
+\programa{cap03}{error_rango}
+\codigo{range(1, n)} termina en $n-1$, así que falta un año de intereses. El resultado
+es verosímil, y por eso el error es peligroso. \textbf{Cómo detectarlo:} prueba con $n$
+pequeño y compara contra la cuenta hecha a mano. \textbf{Cómo evitarlo:} si el último
+periodo es $n$, escribe \codigo{n + 1}.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{iniciar el acumulador dentro del ciclo}
+\programa{cap03}{error_inicio}
+En cada vuelta el saldo vuelve a cero, y al final solo queda el último depósito.
+\textbf{Cómo detectarlo:} el resultado es igual a un solo pago. \textbf{Cómo evitarlo:}
+el valor inicial va antes del \codigo{for}, sin sangría.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{un \texttt{while} que no termina (herencia de C++)}
+El programa \codigo{CapitalObjetivo.cpp} del material previo de este curso repite
+mientras el capital sea menor que el objetivo, sin revisar la tasa. Si alguien escribe 0,
+no termina. Aquí lo reproducimos en Python con un freno, para que el libro sí termine:
+\programa{cap03}{error_infinito}
+La instrucción \codigo{break} abandona el ciclo de inmediato. \textbf{Cómo evitarlo:}
+antes de ejecutar un \codigo{while}, pregúntate qué línea acerca la condición a ser falsa
+y con qué datos dejaría de hacerlo. Si un programa se queda atorado, \codigo{Ctrl + C} lo
+detiene.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{\texttt{return} con demasiada sangría}
+\programa{cap03}{error_return}
+\codigo{return} termina la función, no la vuelta. Al estar dentro del ciclo, devuelve el
+resultado del primer periodo y descarta los demás. Con $n = 0$ no hay ni una vuelta, y la
+función devuelve \codigo{None}. \textbf{Cómo evitarlo:} alinea el \codigo{return} con el
+\codigo{for}, no con su contenido.
+\end{errorfrecuente}
+
+Ninguno de los cuatro produce un mensaje de error. Todos se descubren igual: con un caso
+pequeño cuyo resultado conozcas de antemano.
+
+\section{Ejercicios}
+
+Las soluciones están en el apéndice~\ref{ap:soluciones}.
+
+\ejercicio{Valor presente de pagos}
+El valor presente de $n$ pagos vencidos de monto $R$ es
+$R\,a_{\angl{n}} = R\,(v + v^2 + \cdots + v^n)$. Escribe
+\codigo{valor_presente_pagos(R, i, n)} con un acumulador. Compárala con la fórmula
+$R\,(1 - v^n)/i$ para $R = 2\,000$, $i = 0.0075$ y $n = 120$. ¿Qué representa ese valor
+para quien va a recibir los pagos?
+
+\ejercicio{La regla del 72}
+Una regla práctica dice que un capital se duplica en aproximadamente $72/(100\,i)$
+periodos. Con un \codigo{while} dentro de un \codigo{for}, calcula los periodos completos
+que hacen falta con tasas de 6\,\%, 9\,\% y 12\,\%, y compáralos con la regla. ¿Por qué
+no coinciden siempre?
+
+\ejercicio{Pagar un crédito}
+Debes 10\,000 pesos al 3\,\% efectivo mensual. Cada mes se generan intereses y después
+pagas $R$ pesos; el último pago puede ser menor. ¿Cuántos pagos necesitas con
+$R = 500$? ¿Y con $R = 400$? ¿Qué pasa con $R = 300$? Valida ese caso \emph{antes} de
+ejecutar el programa.
+
+\ejercicio{Reescritura desde C++}
+Este es el núcleo de \codigo{ArregloSiniestros.cpp}, que calcula el siniestro promedio:
+
+\begin{lstlisting}[language=C++]
+double siniestros[n];
+for (int i = 0; i < n; i++) {
+    cin >> siniestros[i];
+    suma += siniestros[i];
+}
+double promedio = suma / n;
+\end{lstlisting}
+
+Escribe en Python \codigo{promedio(montos)}, que reciba una colección de
+valores entre paréntesis y la recorra con \codigo{for}, sin usar índices. Pruébala con
+los montos 3\,000, 20\,000, 80\,000 y 5\,000. Decide qué debe hacer la función si no hay ningún siniestro.
+
+\ejercicio{Detección de errores}
+El siguiente programa contiene \textbf{tres} errores y ninguno produce un mensaje.
+Encuéntralos y corrígelos.
+
+\programa{cap03}{error_ejercicio5}
+
+Antes de ejecutar tu versión, estima el resultado: ¿debe ser mayor o menor que
+12\,000 pesos?
+
+\section{Cierre}
+
+Un ciclo es una recurrencia que se ejecuta. Si sabes cuál es el valor inicial, cómo se
+pasa de un periodo al siguiente y cuándo hay que parar, ya tienes el programa.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Concepto de programación & Aplicación actuarial \\
+\midrule
+\codigo{for} con \codigo{range} & Capitalización periodo a periodo \\
+\codigo{for} sobre valores & Comparar tasas; sumar sobre un espacio muestral \\
+Acumulador & Sumas y productos: valor futuro, valor esperado \\
+\codigo{while} & Tiempo necesario para alcanzar una meta \\
+Orden de las instrucciones & Pagos vencidos frente a anticipados \\
+Ciclos anidados & Tablas de factores de acumulación \\
+Caso $n = 0$ & Prueba de frontera de un plazo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Funciones añadidas a \texttt{actuaria\_tools}}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Función en \codigo{acumulacion.py} & Qué calcula \\
+\midrule
+\codigo{capital_final(C, i, n)} & $C(1+i)^n$, periodo a periodo \\
+\codigo{valor_futuro_pagos(R, i, n)} & $R\,s_{\angl{n}}$ \\
+\codigo{periodos_objetivo(C, i, objetivo)} & Periodos para alcanzar una meta \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Llevamos tres capítulos escribiendo funciones casi por imitación. En el siguiente las
+estudiaremos con calma: qué reciben, qué devuelven y cómo combinarlas.

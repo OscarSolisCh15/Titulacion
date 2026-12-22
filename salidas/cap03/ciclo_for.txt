@@ -1,0 +1,4 @@
+Periodo 1: 11,000.00
+Periodo 2: 12,100.00
+Periodo 3: 13,310.00
+Monto final: 13,310.00

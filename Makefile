@@ -1,9 +1,13 @@
-MODULOS = actuaria_tools/tasas.py actuaria_tools/riesgo.py
+# Sin cache: evita verificar una version anterior de la biblioteca
+export PYTHONDONTWRITEBYTECODE = 1
+
+MODULOS = actuaria_tools/tasas.py actuaria_tools/riesgo.py actuaria_tools/acumulacion.py
 
 .PHONY: verificar salidas libro todo limpiar
 
 verificar:
-	@for f in $(MODULOS); do python3 -m doctest $$f || exit 1; done
+	@for f in $(MODULOS) ejemplos/cap*/solucion_*.py; do \
+		s=$$(PYTHONPATH=. python3 -m doctest $$f) || { echo "$$s"; exit 1; }; done
 	@echo "Doctests: correcto"
 	@python3 herramientas/salidas.py --verificar
 

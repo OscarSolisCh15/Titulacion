@@ -3,6 +3,7 @@
 
 \begin{document}
 
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 \begin{tikzpicture}[remember picture,overlay]
   \fill[azul] (current page.north west) rectangle ([yshift=-62mm]current page.north east);
@@ -29,11 +30,20 @@
 {Ciudad de México, 2026\par}
 \end{titlepage}
 
+% Numeracion aparte: el indice puede crecer sin mover las paginas del texto
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
 \tableofcontents
+\clearpage
+\pagenumbering{arabic}
 
 \part{Fundamentos de Python}
 \input{capitulos/cap01_variables}
 \input{capitulos/cap02_condicionales}
+\input{capitulos/cap03_ciclos}
+
+\appendix
+\input{capitulos/soluciones}
 
 \begin{thebibliography}{9}
 \bibitem{bowers} Bowers, N., Gerber, H., Hickman, J., Jones, D. y Nesbitt, C. (1997).

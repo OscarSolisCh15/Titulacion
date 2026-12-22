@@ -34,6 +34,7 @@ actuaria_tools/           Biblioteca Python que el libro construye
   __init__.py
   tasas.py                Capitulo 1
   riesgo.py               Capitulo 2
+  acumulacion.py          Capitulo 3
 ejemplos/capNN/           Programas de ejemplo que el libro muestra
 salidas/capNN/            Lo que imprime cada ejemplo. Se genera, no se edita
 herramientas/salidas.py   Ejecuta los ejemplos y genera o comprueba salidas/
@@ -175,6 +176,8 @@ capítulos. No las cambies sin preguntar.
 - **Cierre de capítulo.** Tabla resumen (concepto de programación ↔ aplicación
   actuarial) y lista de funciones añadidas a la biblioteca. No se usa la lista de
   "Objetivos de aprendizaje".
+- **Soluciones.** En un apéndice al final del libro (`capitulos/soluciones.tex`). El
+  código de cada una es un programa `ejemplos/capNN/solucion_K.py`.
 - **Cajas didácticas.** `tcolorbox` sobrias, con fondo claro y línea lateral. Solo
   tres tipos, definidos en `preambulo.tex`: `definicion`, `nota` y `errorfrecuente`.
 - **Tipografía.** Latin Modern con serifas para texto y fórmulas.

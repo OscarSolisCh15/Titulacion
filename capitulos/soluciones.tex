@@ -1,0 +1,123 @@
+% Soluciones de los ejercicios. Una seccion por capitulo.
+\chapter{Soluciones de los ejercicios}
+\label{ap:soluciones}
+
+Cada solución es \emph{una} respuesta posible. Si la tuya es distinta y da los mismos
+resultados, incluidos los casos frontera, también es correcta.
+
+\newcommand{\solucion}[2]{\par\bigskip\needspace{4\baselineskip}%
+  \noindent\textbf{\color{azul}#1. #2.}\ }
+
+\needspace{12\baselineskip}
+\section{Capítulo \ref{cap:variables}: Variables, tipos y operadores}
+
+\solucion{1.1}{Tres ofertas}
+Se convierten las dos tasas nominales; la tercera ya es efectiva.
+\programa{cap01}{solucion_1}
+De la más barata a la más cara: 26\,\% efectiva, 23.5\,\% mensual y 24\,\% trimestral.
+El orden de los números anunciados no sirve para decidir.
+
+\solucion{1.2}{Comprobar identidades}
+\programa{cap01}{solucion_2}
+Con \codigo{==} la prueba podría fallar aunque la identidad sea cierta, porque cada lado
+se obtiene con operaciones distintas y puede redondearse de manera distinta en el último
+dígito.
+
+\solucion{1.3}{De mensual a trimestral}
+El resultado debe ser \emph{mayor} que 10.8\,\%. Al capitalizar menos veces al año, la
+tasa anunciada tiene que ser más alta para producir la misma tasa efectiva.
+\programa{cap01}{solucion_3}
+
+\solucion{1.4}{Reescritura desde C++}
+\programa{cap01}{solucion_4}
+En C++, declarar \codigo{int periodos} obliga a que el plazo sea entero, y 1.5 se
+truncaría a 1. Python no fija el tipo del parámetro, así que la misma función acepta un
+plazo de año y medio, que en interés simple tiene sentido.
+
+\solucion{1.5}{Detección de errores}
+\begin{enumerate}
+  \item \codigo{i = 12} es una tasa de 1200\,\%; debe ser \codigo{0.12}.
+  \item \codigo{30 // 12} descarta seis meses; debe ser \codigo{30 / 12}.
+  \item \codigo{1 / 1 + i} suma $i$ en lugar de dividir entre $1+i$; faltan paréntesis.
+  \item \codigo{v ^ n} no es una potencia; debe ser \codigo{v ** n}.
+\end{enumerate}
+\programa{cap01}{solucion_5}
+Python solo detecta el último, porque es el único que pide una operación inexistente
+entre esos tipos. Los otros tres son cuentas válidas que responden otra pregunta.
+
+\needspace{12\baselineskip}
+\section{Capítulo \ref{cap:condicionales}: Estructuras condicionales}
+
+\solucion{2.1}{Coaseguro}
+\programa{cap02}{solucion_1}
+La función nueva solo valida $\alpha$. Los demás requisitos ya los revisa
+\codigo{pago_siniestro}.
+
+\solucion{2.2}{Deducible de franquicia}
+La primera columna es la franquicia y la segunda, el deducible ordinario:
+\programa{cap02}{solucion_2}
+Un peso más de daño cambia el pago de nada a todo. Quien tiene una pérdida apenas menor
+que $d$ tiene un incentivo para exagerarla. Con el deducible ordinario ese salto no
+existe.
+
+\solucion{2.3}{Álgebra de indicadoras}
+\programa{cap02}{solucion_3}
+Cuando ocurren los dos eventos, la suma $I_A + I_B$ vale 2. Al restar el producto, que en
+ese caso vale 1, el resultado vuelve a ser 1. Es el principio de inclusión y exclusión.
+
+\solucion{2.4}{Reescritura desde C++}
+\programa{cap02}{solucion_4}
+Con 5 responde «Tasa alta» sin protestar, igual que el programa original. Es una tasa de
+500\,\%: posible, pero casi seguro un error de captura. Rechazar tasas mayores que cierto
+límite sería razonable, siempre que el límite quede documentado, porque es una decisión
+tuya y no una regla matemática.
+
+\solucion{2.5}{Detección de errores}
+\begin{enumerate}
+  \item \codigo{or "asalto"} siempre es verdadero; hay que repetir la comparación con
+        \codigo{causa}.
+  \item Faltan paréntesis alrededor del \codigo{or}. Sin ellos, un asalto se pagaría
+        aunque la póliza no estuviera vigente.
+  \item El orden de las condiciones impide que se aplique el tope.
+  \item El pago máximo es \codigo{u - d}, no \codigo{u}.
+\end{enumerate}
+Además, si $X \le d$ el programa original no asigna ningún valor a \codigo{pago}. Con
+tres ramas completas, el problema desaparece.
+\programa{cap02}{solucion_5}
+
+\needspace{12\baselineskip}
+\section{Capítulo \ref{cap:ciclos}: Ciclos e iteración}
+
+\solucion{3.1}{Valor presente de pagos}
+\programa{cap03}{solucion_1}
+Es la cantidad única que, recibida hoy e invertida a la misma tasa, equivale a los 120
+pagos. Es menor que su suma porque los pagos futuros valen menos que los de hoy.
+
+\solucion{3.2}{La regla del 72}
+\programa{cap03}{solucion_2}
+Hay dos causas. La regla es una aproximación de $\ln 2 / \ln(1+i)$, y el ciclo solo cuenta
+periodos completos, así que siempre redondea hacia arriba. Observa que \codigo{monto} y
+\codigo{n} se reinician dentro del \codigo{for}, pero fuera del \codigo{while}: cada tasa
+empieza desde cero.
+
+\solucion{3.3}{Pagar un crédito}
+\programa{cap03}{solucion_3}
+Con 300 pesos solo se cubren los intereses del mes. La deuda no baja nunca y el
+\codigo{while} no terminaría, por lo que la función rechaza todo pago menor o igual que
+los intereses del primer mes. Observa que reducir el pago de 500 a 400 alarga mucho el
+plazo.
+
+\solucion{3.4}{Reescritura desde C++}
+\programa{cap03}{solucion_4}
+El \codigo{for} de Python entrega los valores directamente, sin índices ni un tamaño
+declarado de antemano. Si no hay siniestros, el promedio no está definido; es mejor
+decirlo que dejar que ocurra una división entre cero.
+
+\solucion{3.5}{Detección de errores}
+El resultado debe ser mayor que 12\,000, porque los pagos ganan intereses. Los errores son:
+\begin{enumerate}
+  \item \codigo{range(1, n)} da once vueltas en lugar de doce.
+  \item \codigo{monto = 0} está dentro del ciclo y borra lo acumulado.
+  \item \codigo{monto * i} conserva solo los intereses; el factor es \codigo{(1 + i)}.
+\end{enumerate}
+\programa{cap03}{solucion_5}

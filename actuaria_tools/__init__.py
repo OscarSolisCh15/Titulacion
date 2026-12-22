@@ -1,5 +1,6 @@
 """actuaria_tools: biblioteca que se construye a lo largo del libro."""
 
+from .acumulacion import capital_final, periodos_objetivo, valor_futuro_pagos
 from .riesgo import clasificar_riesgo, indicadora, pago_siniestro
 from .tasas import (
     factor_descuento,

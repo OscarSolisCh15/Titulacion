@@ -1,0 +1,3 @@
+\newcommand{\capTresTotal}{387,029}
+\newcommand{\capTresDepositos}{240,000}
+\newcommand{\capTresIntereses}{147,029}
