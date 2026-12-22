@@ -1,0 +1,44 @@
+\documentclass[11pt]{report}
+\input{preambulo}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[azul] (current page.north west) rectangle ([yshift=-62mm]current page.north east);
+  \fill[oro] ([yshift=-62mm]current page.north west) rectangle ([yshift=-65mm]current page.north east);
+  \node[white,align=center] at ([yshift=-34mm]current page.north)
+    {{\Large\bfseries UNIVERSIDAD NACIONAL AUTÓNOMA DE MÉXICO}\\[3mm]
+     {\large Facultad de Ciencias}\\[2mm]
+     {\large Licenciatura en Actuaría}};
+\end{tikzpicture}\par
+\centering
+\vspace*{75mm}
+{\color{azul}\fontsize{30}{36}\selectfont\bfseries Programación en Python\\para Actuarios\par}
+\vspace{6mm}
+{\color{azulmedio}\Large Un enfoque teórico con aplicaciones reales\par}
+\vspace{10mm}
+{\color{oro}\rule{40mm}{1.5pt}\par}
+\vspace{10mm}
+{\large Material didáctico para Programación I\par}
+\vfill
+{\Large\bfseries\color{azul}Oscar Roberto Solís Chávez\par}
+\vspace{4mm}
+{Tutor: Act. Roberto Rosas Espinosa\par}
+\vspace{14mm}
+{Ciudad de México, 2026\par}
+\end{titlepage}
+
+\tableofcontents
+
+\part{Fundamentos de Python}
+\input{capitulos/cap01_variables}
+
+\begin{thebibliography}{9}
+\bibitem{bowers} Bowers, N., Gerber, H., Hickman, J., Jones, D. y Nesbitt, C. (1997).
+  \emph{Actuarial Mathematics} (2.\textsuperscript{a} ed.). Society of Actuaries.
+\bibitem{kellison} Kellison, S. G. (2008).
+  \emph{The Theory of Interest} (3.\textsuperscript{a} ed.). McGraw-Hill.
+\end{thebibliography}
+
+\end{document}

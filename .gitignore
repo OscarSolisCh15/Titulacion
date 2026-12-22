@@ -21,3 +21,6 @@ __pycache__/
 # Información privada
 .env
 documentos_personales/
+
+# Libro compilado (se genera con make libro)
+/libro.pdf
