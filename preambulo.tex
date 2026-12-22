@@ -1,0 +1,95 @@
+% Preambulo del libro. Compatible con Overleaf, sin shell-escape.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[spanish,mexico,es-noshorthands]{babel}
+\usepackage{microtype}
+\DisableLigatures{family=tt*} % evita que >>> se imprima como comillas
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage{booktabs,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% --- Paleta: colores de la portada del registro ---
+\definecolor{azul}{HTML}{1E325A}
+\definecolor{azulmedio}{HTML}{34568B}
+\definecolor{oro}{HTML}{BD9423}
+\definecolor{fondo}{HTML}{F5F5F5}
+
+\linespread{1.1}
+\hypersetup{
+  pdftitle={Programación en Python para Actuarios},
+  pdfauthor={Oscar Roberto Solís Chávez}}
+
+% --- Titulos ---
+\titleformat{\chapter}[display]
+  {\color{azul}\bfseries}
+  {\large\color{oro}\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {1ex}{\Huge}[\vspace{1ex}{\color{oro}\titlerule[1.5pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{5ex}
+\titleformat{\section}{\color{azul}\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\color{azulmedio}\large\bfseries}{\thesubsection}{1em}{}
+
+% --- Encabezado y pie ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{azulmedio}\nouppercase{\leftmark}}
+\fancyfoot[L]{\small\color{azulmedio}Programación en Python para Actuarios}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Codigo ---
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{azulmedio}\bfseries,
+  commentstyle=\color{black!60}\itshape,
+  stringstyle=\color{oro!75!black},
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  showstringspaces=false,
+  breaklines=true,
+  frame=lines,
+  rulecolor=\color{azulmedio},
+  aboveskip=1em,
+  belowskip=1em
+}
+\lstdefinestyle{salida}{
+  language={},
+  frame=none,
+  backgroundcolor=\color{fondo},
+  aboveskip=0.5em
+}
+\newcommand{\codigo}[1]{\texttt{\detokenize{#1}}}
+% \programa{capitulo}{nombre}: codigo de ejemplos/ seguido de su salida real
+\newcommand{\programa}[2]{%
+  \lstinputlisting{ejemplos/#1/#2.py}%
+  \salida{#1}{#2}}
+\newcommand{\salida}[2]{%
+  \noindent{\small\bfseries\color{azulmedio}Salida}\nopagebreak
+  \lstinputlisting[style=salida]{salidas/#1/#2.txt}}
+
+% --- Cajas didacticas ---
+\newtcolorbox{cajabase}[2]{
+  enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+  colback=fondo, borderline west={3pt}{0pt}{#1},
+  coltitle=#1, colbacktitle=fondo, fonttitle=\bfseries, title={#2},
+  before skip=1.2em, after skip=1.2em}
+\newenvironment{definicion}[1]{\begin{cajabase}{azul}{Definición: #1}}{\end{cajabase}}
+\newenvironment{nota}[1]{\begin{cajabase}{azulmedio}{#1}}{\end{cajabase}}
+\newenvironment{errorfrecuente}[1]{\begin{cajabase}{oro!75!black}{Error frecuente: #1}}{\end{cajabase}}
+
+% --- Ejercicios ---
+\newcounter{ejercicio}[chapter]
+\renewcommand{\theejercicio}{\thechapter.\arabic{ejercicio}}
+\newcommand{\ejercicio}[1]{\par\medskip\refstepcounter{ejercicio}%
+  \noindent\textbf{\color{azul}Ejercicio \theejercicio. #1.}\ }

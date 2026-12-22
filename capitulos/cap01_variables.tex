@@ -1,0 +1,452 @@
+% Capitulo 1. Funcion comprometida en el registro: tasa_efectiva()
+\chapter{Variables, tipos y operadores}
+\label{cap:variables}
+\input{salidas/cap01/cifras.txt}
+
+Necesitas 10\,000 pesos durante un año y tienes dos ofertas. El crédito~A anuncia
+una tasa del 36\,\% anual, convertible mensualmente. El crédito~B anuncia una tasa
+efectiva del 40\,\% anual. En ambos pagas todo, capital e intereses, al final del
+año, y ninguno cobra comisiones. ¿Cuál te conviene?
+
+Si comparas los números del anuncio, eliges A: 36 es menor que 40. Pero al terminar
+el año, A te cobra \capUnoInteresA{} pesos de intereses y B te cobra
+\capUnoInteresB{}. El crédito que parecía barato es el caro.
+
+No hubo engaño. Las dos tasas son correctas, pero miden cosas distintas, y
+compararlas sin convertirlas es como comparar una distancia en millas con otra en
+kilómetros. En este capítulo vas a escribir el código que hace esa conversión. Para
+lograrlo necesitas tres piezas de Python: variables, tipos y operadores.
+
+\section{Por qué una tasa necesita más que un número}
+
+En el pizarrón escribes $i^{(12)} = 0.36$ y el símbolo lleva consigo su significado:
+el superíndice avisa que la tasa es nominal y que se capitaliza doce veces al año.
+La computadora no ve ese superíndice. Para ella, \codigo{0.36} es solo \codigo{0.36},
+sea una tasa nominal, una efectiva o la probabilidad de que mañana llueva.
+
+El significado lo tienes que poner tú, y hay tres lugares donde hacerlo:
+
+\begin{itemize}
+  \item en el \textbf{nombre} de la variable, que dice qué cantidad es;
+  \item en el \textbf{tipo} del dato, que dice qué operaciones admite;
+  \item en la \textbf{función} que lo recibe, que dice con qué fórmula se usa.
+\end{itemize}
+
+Buena parte de los errores en un cálculo financiero no vienen de una fórmula mal
+aprendida, sino de una cantidad correcta usada en el lugar equivocado. Cuidar estos
+tres puntos desde el primer programa te va a ahorrar muchas horas de búsqueda.
+
+\section{Notación}
+
+Usaremos la notación actuarial internacional \cite{bowers,kellison}. En el código,
+cada parámetro conserva el símbolo de la fórmula.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Símbolo & En Python & Significado \\
+\midrule
+$i$ & \codigo{i} & Tasa efectiva anual \\
+$i^{(m)}$ & \codigo{i_m} & Tasa nominal anual convertible $m$ veces al año \\
+$m$ & \codigo{m} & Número de capitalizaciones por año \\
+$v$ & \codigo{v} & Factor de descuento anual \\
+$d$ & \codigo{d} & Tasa de descuento efectiva anual \\
+$\delta$ & \codigo{delta} & Fuerza de interés \\
+$n$ & \codigo{n} & Plazo en periodos \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definicion}{tasas equivalentes}
+Dos tasas son equivalentes si, aplicadas al mismo capital durante el mismo tiempo,
+producen el mismo monto. Para un año, y con fuerza de interés constante,
+\begin{equation}
+  1 + i = \left(1 + \frac{i^{(m)}}{m}\right)^{m} = \frac{1}{v} = \frac{1}{1-d}
+        = e^{\delta}.
+  \label{eq:equivalencia}
+\end{equation}
+\end{definicion}
+
+La igualdad~\eqref{eq:equivalencia} es la columna del capítulo. Cada expresión es una
+forma distinta de contar la misma historia: cuánto vale al final del año un peso
+invertido hoy. Al despejar $i$ de la primera igualdad obtenemos la fórmula que
+resuelve el problema de los dos créditos:
+\begin{equation}
+  i = \left(1 + \frac{i^{(m)}}{m}\right)^{m} - 1.
+  \label{eq:efectiva}
+\end{equation}
+
+El cociente $i^{(m)}/m$ es la tasa que de verdad se aplica en cada periodo. La tasa
+nominal, por sí sola, no se le aplica a nadie: es una manera de anunciar la tasa del
+periodo multiplicada por $m$.
+
+\begin{nota}{¿Por qué \texttt{i\_m} y no \texttt{tasa\_nominal\_anual}?}
+La costumbre en Python es usar nombres descriptivos. Aquí nos apartamos de ella a
+propósito en los parámetros de las fórmulas: si el código usa los mismos símbolos que
+el libro de matemáticas financieras, puedes compararlos línea por línea y detectar una
+diferencia a simple vista. Para todo lo demás, como \codigo{meses} o
+\codigo{producto}, sí usaremos nombres descriptivos.
+\end{nota}
+
+\section{Variables: ponerle nombre a una cantidad}
+
+Una \textbf{variable} es un nombre asociado a un valor. Se crea con el signo
+\codigo{=}, que en Python no se lee «es igual a» sino «guarda»: calcula lo que está a
+la derecha y asócialo al nombre de la izquierda.
+
+\programa{cap01}{variables}
+
+Ya tienes la tasa mensual del crédito~A. Fíjate en tres detalles:
+
+\begin{itemize}
+  \item La tasa se escribe en \textbf{forma decimal}. En todo el libro, 36\,\% es
+        \codigo{0.36}. El porcentaje aparece solo al imprimir.
+  \item Lo que sigue al símbolo \texttt{\#} es un \textbf{comentario}. Python lo
+        ignora; es para quien lea el programa, incluido tú dentro de seis meses.
+  \item \codigo{print} muestra un valor en la pantalla. Sin esa línea, el programa
+        haría la cuenta y no te diría nada.
+\end{itemize}
+
+Un nombre de variable puede llevar letras, dígitos y guion bajo, pero no puede
+empezar con un dígito ni contener espacios. Python distingue mayúsculas de minúsculas:
+\codigo{x} y \codigo{X} son variables diferentes. Eso nos conviene, porque en
+notación actuarial $x$ es la edad del asegurado y $X$ el monto de la pérdida.
+
+Como \codigo{=} significa «guarda», esta línea, absurda como ecuación, es válida como
+instrucción:
+
+\begin{lstlisting}
+capital = capital * 1.03
+\end{lstlisting}
+
+Toma el valor actual de \codigo{capital}, lo multiplica por 1.03 y guarda el
+resultado con el mismo nombre. Es un mes de intereses del crédito~A. En el capítulo
+de ciclos la repetiremos tantas veces como meses tenga el plazo.
+
+\section{Tipos: qué clase de dato es}
+
+Todo valor en Python tiene un \textbf{tipo}, que determina qué se puede hacer con él.
+Para empezar bastan cuatro. La función \codigo{type} te dice cuál es cuál:
+
+\programa{cap01}{tipos}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Tipo & Qué representa & Ejemplo actuarial \\
+\midrule
+\codigo{int} & Números enteros & Edad, número de pólizas, $m$ \\
+\codigo{float} & Números con decimales & Tasas, primas, probabilidades \\
+\codigo{str} & Texto & Nombre del producto, clave de la póliza \\
+\codigo{bool} & Verdadero o falso & ¿La póliza está vigente? \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Si vienes de C++, notarás que no declaramos el tipo. Python lo deduce del valor:
+\codigo{12} es entero y \codigo{12.0} es decimal. Que no lo escribas no significa que
+no exista, y olvidarlo tiene consecuencias, como verás enseguida.
+
+\subsection{Cuando un número llega como texto}
+
+La función \codigo{input} le pide un dato al usuario y \textbf{siempre} lo entrega
+como texto, aunque la persona haya tecleado un número. Este programa reproduce lo que
+pasa si intentas usarlo tal cual:
+
+\programa{cap01}{error_texto}
+
+El mensaje dice que la división no está definida entre un \codigo{str} y un
+\codigo{int}. Python prefiere detenerse antes que adivinar. La solución es convertir
+el dato en cuanto entra al programa:
+
+\begin{lstlisting}
+i_m = float(input("Tasa nominal anual, en decimal: "))
+m = int(input("Capitalizaciones por anio: "))
+\end{lstlisting}
+
+\subsection{Los decimales no son exactos}
+
+La computadora guarda los \codigo{float} en base dos y con un número limitado de
+dígitos. Así como $1/3$ no se puede escribir completo en base diez, $0.1$ no se puede
+escribir completo en base dos:
+
+\programa{cap01}{precision}
+
+La diferencia es minúscula, pero basta para que la comparación con \codigo{==} diga
+que no son iguales. La regla práctica: \textbf{nunca compares dos \texttt{float} con
+\texttt{==}}. Usa \codigo{math.isclose}, que pregunta si son iguales salvo una
+tolerancia pequeña. La línea \codigo{import math} carga el módulo de funciones
+matemáticas que viene incluido con Python.
+
+\section{Operadores: hacer cuentas}
+
+Los operadores aritméticos son los que esperas, con un par de novedades. Supongamos un
+plazo de 30 meses:
+
+\programa{cap01}{operadores}
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Operador & Operación & Uso típico \\
+\midrule
+\codigo{+} \codigo{-} \codigo{*} & Suma, resta, producto & Montos y factores \\
+\codigo{/} & División con decimales & Tasa por periodo, plazo en años \\
+\codigo{//} & División entera & Años completos \\
+\texttt{\%} & Residuo & Meses que sobran \\
+\codigo{**} & Potencia & Acumulación y descuento \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La \textbf{precedencia} es la misma del álgebra: primero las potencias, luego
+productos y divisiones, al final sumas y restas. Los paréntesis mandan sobre todo lo
+demás. En la fórmula~\eqref{eq:efectiva}, el paréntesis de $1 + i^{(m)}/m$ es
+indispensable, y olvidarlo es uno de los errores que revisaremos más adelante.
+
+\subsection{Comparar también es operar}
+
+Los operadores \codigo{<}, \codigo{<=}, \codigo{>}, \codigo{>=}, \codigo{==} (igual)
+y \codigo{!=} (distinto) devuelven un \codigo{bool}. Con ellos ya podemos responder la
+pregunta inicial:
+
+\programa{cap01}{comparacion}
+
+El crédito~A equivale a una tasa efectiva de \capUnoEfectiva\,\%, mayor que el 40\,\%
+de~B. Ahora sí comparamos kilómetros con kilómetros.
+
+\subsection{Mostrar resultados que se entiendan}
+
+En el programa anterior aparecen textos con una \codigo{f} antes de las comillas. Se
+llaman \textbf{cadenas f}: lo que está entre llaves se sustituye por su valor, y después
+de los dos puntos se indica el formato.
+
+\programa{cap01}{formato}
+
+El formato \codigo{.4f} muestra cuatro decimales; \texttt{.2\%} multiplica por cien y
+agrega el signo de porcentaje; \codigo{,.2f} separa los miles con comas. Lo importante
+es que \textbf{el formato cambia lo que ves, no lo que está guardado}. La variable
+\codigo{i} conserva todos sus dígitos. Redondea al presentar el resultado, no a la
+mitad del cálculo.
+
+\section{De la fórmula a la función}
+
+Hasta ahora escribimos la fórmula cada vez que la necesitamos. Eso funciona con dos
+créditos, pero no con doscientos: cada copia es una oportunidad de equivocarse. Vamos a
+guardarla una sola vez, con nombre propio.
+
+\subsection{Versión mínima}
+
+Una \textbf{función} recibe datos, calcula y devuelve un resultado. La palabra
+\codigo{def} la define, y \codigo{return} indica qué devuelve. Las líneas que
+pertenecen a la función van con sangría. En el capítulo~4 las estudiaremos a fondo;
+por ahora basta con reconocer sus partes.
+
+\programa{cap01}{version_minima}
+
+La primera línea de la salida es correcta. La segunda es un problema: invertimos los
+argumentos, le pedimos la tasa efectiva de una nominal de 1200\,\% capitalizable 0.36
+veces al año, y la función respondió como si nada. Un resultado absurdo con apariencia
+de resultado es peor que un mensaje de error, porque nadie lo revisa.
+
+\subsection{Versión con validación}
+
+Una función confiable rechaza lo que no tiene sentido. Aquí le exigimos que haya al
+menos una capitalización por año:
+
+\programa{cap01}{error_validacion}
+
+La instrucción \codigo{if} ejecuta las líneas con sangría solo cuando la condición se
+cumple; es el tema del siguiente capítulo. \codigo{raise ValueError} detiene el
+programa con un mensaje que explica la causa. Ahora los argumentos invertidos ya no
+pasan inadvertidos.
+
+\subsection{Versión final}
+
+Esta es la versión que vive en la biblioteca \codigo{actuaria_tools}, en el archivo
+\codigo{tasas.py}:
+
+\lstinputlisting[firstline=10,lastline=29]{actuaria_tools/tasas.py}
+
+Hay dos añadidos. El primero es una validación más: $i^{(m)} > -m$, para que el factor
+de acumulación de cada periodo, $1 + i^{(m)}/m$, sea positivo. El segundo es el texto
+entre comillas triples, la \textbf{documentación} de la función. Las líneas que
+empiezan con \codigo{>>>} son ejemplos con su resultado esperado, y no están de adorno:
+Python puede ejecutarlas y avisar si alguna deja de cumplirse. Se llaman
+\textbf{doctests}, y todas las funciones de la biblioteca los tienen.
+
+\subsection{El resto de la familia}
+
+De la igualdad~\eqref{eq:equivalencia} salen las otras conversiones. Al despejar
+cada símbolo en términos de $i$ queda
+\[
+  i^{(m)} = m\left[(1+i)^{1/m} - 1\right], \qquad
+  v = \frac{1}{1+i}, \qquad
+  d = \frac{i}{1+i}, \qquad
+  \delta = \ln(1+i).
+\]
+
+Cada fórmula es una función de una línea, más su validación. Esta es la primera:
+
+\lstinputlisting[firstline=32,lastline=44]{actuaria_tools/tasas.py}
+
+Con la palabra \codigo{import} traemos las funciones de la biblioteca a cualquier
+programa. Veamos todas las caras del crédito~A:
+
+\programa{cap01}{uso_biblioteca}
+
+El segundo renglón es una prueba en sí mismo: convertimos de nominal a efectiva y de
+regreso, y recuperamos el 36\,\% original. Siempre que una operación tenga inversa,
+aprovéchala para comprobar tu código.
+
+También podemos ver el problema inicial desde el otro lado: el crédito~B, con 40\,\%
+efectivo, equivale a una tasa nominal convertible mensualmente de \capUnoNominalB\,\%.
+Es menor que el 36\,\% de~A, así que la conclusión es la misma. Con cualquiera de las
+dos medidas se decide bien, siempre que sea la misma para ambos.
+
+\subsection{¿Y si capitalizamos cada vez más seguido?}
+
+Dejemos fija la tasa nominal en 36\,\% y aumentemos $m$:
+
+\programa{cap01}{frecuencias}
+
+La tasa efectiva crece, pero cada vez menos, y se acerca a un límite. Ese límite es la
+capitalización continua,
+\[
+  \lim_{m\to\infty}\left(1 + \frac{0.36}{m}\right)^{m} - 1 = e^{0.36} - 1,
+\]
+y corresponde a una fuerza de interés $\delta = 0.36$. El programa tiene cinco líneas
+casi idénticas. Si te incomoda, vas por buen camino: en el capítulo~3 las
+reemplazaremos por un ciclo.
+
+\section{Errores frecuentes}
+
+\begin{errorfrecuente}{escribir 36 en lugar de 0.36}
+\programa{cap01}{error_porcentaje}
+Python no puede saber que quisiste decir 36\,\%: una tasa de 36, es decir, de
+3600\,\%, es un número válido. \textbf{Cómo detectarlo:} el resultado es descabellado.
+\textbf{Cómo evitarlo:} captura siempre en decimal y deja el porcentaje para el
+\codigo{print}.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{confundir las dos divisiones (herencia de C++)}
+En C++, dividir dos enteros descarta los decimales. Por eso el programa
+\codigo{SiniestrosDiscretos.cpp} del material previo de este curso necesita escribir
+
+\begin{lstlisting}[language=C++]
+double promedio = (double) siniestros / n;
+\end{lstlisting}
+
+Sin \codigo{(double)}, el promedio perdería su parte decimal. En Python, \codigo{/}
+siempre conserva los decimales y \codigo{//} los descarta. Quien traduce de un lenguaje
+al otro puede elegir la equivocada. Este es el monto de 10\,000 pesos a 18 meses, al
+40\,\% efectivo:
+\programa{cap01}{error_division}
+La primera versión convirtió año y medio en un año y perdió seis meses de intereses.
+\textbf{Cómo evitarlo:} usa \codigo{//} solo cuando de verdad quieras contar periodos
+completos.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{usar \texttt{\^{}} como potencia}
+\programa{cap01}{error_potencia}
+En Excel, \codigo{^} eleva a una potencia. En Python es otra operación, que
+actúa sobre los bits de los enteros. Con decimales tienes suerte, porque el programa se
+detiene. Con enteros devuelve un número equivocado sin avisar. \textbf{Cómo evitarlo:}
+la potencia en Python es \codigo{**}.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{olvidar los paréntesis}
+\programa{cap01}{error_parentesis}
+Sin paréntesis, la potencia afecta solo a la \codigo{m} del denominador, no a todo el
+factor. \textbf{Cómo detectarlo:} una tasa efectiva casi nula para una nominal de
+36\,\% no es razonable; con capitalización mensual, la efectiva debe ser mayor que la
+nominal. \textbf{Cómo evitarlo:} escribe entre paréntesis todo lo que en la fórmula
+está entre paréntesis.
+\end{errorfrecuente}
+
+Los cuatro errores pueden dar un resultado sin que Python proteste. Por eso
+conviene estimar el orden de magnitud \emph{antes} de ejecutar: si no sabes qué
+esperar, cualquier número te va a parecer bueno.
+
+\section{Ejercicios}
+
+\ejercicio{Tres ofertas}
+Un banco ofrece créditos a un año con estas tasas: 24\,\% nominal convertible
+trimestralmente, 23.5\,\% nominal convertible mensualmente y 26\,\% efectiva anual.
+Calcula la tasa efectiva de cada uno con \codigo{tasa_efectiva}, imprímelas con dos
+decimales en porcentaje y ordénalas de la más barata a la más cara.
+
+\ejercicio{Comprobar identidades}
+Para $i = 0.11$, calcula $v$, $d$ y $\delta$ con la biblioteca. Después comprueba con
+\codigo{math.isclose} que se cumplen $d = 1 - v$, $d = iv$ y $e^{\delta} = 1 + i$.
+Explica por qué no conviene comprobarlas con \codigo{==}.
+
+\ejercicio{De mensual a trimestral}
+Una hipoteca tiene una tasa nominal del 10.8\,\% convertible mensualmente. Encuentra
+la tasa nominal convertible trimestralmente que es equivalente. \emph{Sugerencia:}
+combina dos funciones de la biblioteca y pasa por la tasa efectiva. Antes de ejecutar,
+decide si el resultado debe ser mayor o menor que 10.8\,\% y justifica tu respuesta.
+
+\ejercicio{Reescritura desde C++}
+Este es el núcleo de \codigo{InteresSimple.cpp}:
+
+\begin{lstlisting}[language=C++]
+double interesSimple(double capital, double tasa, int periodos) {
+    return capital * (1 + tasa * periodos);
+}
+\end{lstlisting}
+
+Escríbelo en Python como una función \codigo{monto_simple(C, i, n)}, donde \codigo{C}
+es el capital inicial. Agrega una validación para que \codigo{n} no sea negativo y al
+menos un doctest. Luego responde: ¿qué te obligaba a decidir C++ sobre \codigo{n} que
+Python deja abierto, y qué ventaja tiene eso si el plazo es de año y medio?
+
+\ejercicio{Detección de errores}
+El siguiente programa debería calcular un valor presente. Contiene \textbf{cuatro}
+errores, pero al ejecutarlo Python solo se queja de uno:
+
+\programa{cap01}{error_ejercicio5}
+
+Encuentra los cuatro, corrígelos y explica por qué Python no detecta los otros tres.
+
+\section{Cierre}
+
+Empezamos con dos tasas que no se podían comparar y terminamos con una función que las
+pone en la misma escala. En el camino apareció una idea que nos acompañará todo el
+libro: el código tiene que conservar el significado que la notación matemática ya tenía.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Concepto de programación & Aplicación actuarial \\
+\midrule
+Variable & Guardar $i^{(m)}$, $m$ e $i$ con su símbolo original \\
+Tipos \codigo{int} y \codigo{float} & Distinguir conteos (periodos) de tasas y montos \\
+Conversión con \codigo{float()} & Leer la tasa que escribe el usuario \\
+Operadores \codigo{/} y \codigo{//} & Plazo en años frente a años completos \\
+Operador \codigo{**} & Acumular y descontar capital \\
+Operadores de comparación & Decidir entre dos créditos \\
+Cadenas f & Mostrar tasas en porcentaje y montos en pesos \\
+Función & Reutilizar una conversión de tasas sin copiarla \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Funciones añadidas a \texttt{actuaria\_tools}}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Función en \codigo{tasas.py} & Qué calcula \\
+\midrule
+\codigo{tasa_efectiva(i_m, m)} & $i$ a partir de $i^{(m)}$ \\
+\codigo{tasa_nominal(i, m)} & $i^{(m)}$ a partir de $i$ \\
+\codigo{factor_descuento(i)} & $v$ a partir de $i$ \\
+\codigo{tasa_descuento(i)} & $d$ a partir de $i$ \\
+\codigo{fuerza_interes(i)} & $\delta$ a partir de $i$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+En el siguiente capítulo, el programa aprenderá a tomar decisiones: con las
+estructuras condicionales vamos a clasificar riesgos.

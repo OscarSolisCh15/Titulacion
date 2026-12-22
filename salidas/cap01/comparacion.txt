@@ -1,0 +1,3 @@
+Credito A: 42.58%
+Credito B: 40.00%
+A es mas caro que B: True

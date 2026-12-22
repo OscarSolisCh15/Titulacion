@@ -1,0 +1,4 @@
+\newcommand{\capUnoEfectiva}{42.58}
+\newcommand{\capUnoInteresA}{4,257.61}
+\newcommand{\capUnoInteresB}{4,000.00}
+\newcommand{\capUnoNominalB}{34.12}
