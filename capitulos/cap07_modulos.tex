@@ -1,0 +1,345 @@
+% Capitulo 7. Comprometido en el registro: actuaria_tools como paquete instalable
+\chapter{Módulos y empaquetado}
+\label{cap:modulos}
+
+Tu función \codigo{tasa_efectiva} ya convenció a alguien. Una compañera del equipo de
+inversiones te pide usarla y le mandas este programa de tres líneas:
+
+\lstinputlisting{ejemplos/cap07/instalacion/reporte.py}
+
+En tu computadora funciona. En la suya, no:
+
+\salida{cap07}{instalacion_antes}
+
+Podrías mandarle también el archivo \codigo{tasas.py}. Mañana te pedirá \codigo{riesgo.py}, la
+semana próxima corregirás un error y habrá dos versiones circulando. Es el problema del
+capítulo~\ref{cap:funciones}, el de la fórmula que vive en tres lugares, pero ahora con
+archivos completos.
+
+Al final de este capítulo, tu compañera instalará la biblioteca con una instrucción, igual
+que instala cualquier otra.
+
+\section{Por qué una biblioteca necesita organización}
+
+Un libro de matemáticas actuariales no presenta sus resultados en una sola lista. Los agrupa
+en capítulos: teoría del interés, modelos de pérdida, anualidades. Dentro de cada uno, los
+símbolos tienen un significado fijo, y un teorema puede citar otro sin volver a demostrarlo.
+
+El código necesita lo mismo cuando crece. Un \textbf{módulo} agrupa funciones de un tema, un
+\textbf{paquete} agrupa módulos y \codigo{import} es la manera de citar. Ya usaste las tres
+cosas; ahora verás cómo funcionan.
+
+\section{Notación}
+
+Este capítulo no introduce símbolos nuevos. Lo que hace es fijar \emph{dónde} vale cada uno:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Módulo & Tema & Significado de sus símbolos \\
+\midrule
+\codigo{tasas} & Tasas equivalentes & $d$ es tasa de descuento \\
+\codigo{riesgo} & Pago de siniestros & $d$ es deducible, $u$ es pérdida máxima cubierta \\
+\codigo{acumulacion} & Capital y pagos & $i$ es tasa por periodo, $n$ es plazo \\
+\codigo{cartera} & Pólizas & $x$ es edad, $P$ es prima, $d$ es deducible \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definicion}{módulo y paquete}
+Un \emph{módulo} es un archivo \codigo{.py}. Un \emph{paquete} es una carpeta de módulos con un
+archivo \codigo{__init__.py}. Cada módulo tiene su propio \emph{espacio de nombres}: el mismo
+nombre puede existir en dos módulos sin que uno afecte al otro.
+\end{definicion}
+
+\section{Importar: tres maneras de citar}
+
+\programa{cap07}{importar}
+
+Las tres llaman a la misma función. Cambia lo que ve quien lee:
+
+\begin{itemize}
+  \item \codigo{import paquete} obliga a escribir el nombre completo. Es largo, pero no deja
+        dudas.
+  \item \codigo{import ... as} le pone un nombre más corto. En el capítulo~8 verás dos abreviaturas
+        que usa todo el mundo: \codigo{np} y \codigo{pd}.
+  \item \codigo{from ... import} trae solo la función. Es cómodo si su nombre se explica por sí
+        mismo.
+\end{itemize}
+
+Las importaciones van al principio del archivo. Así, quien lo abre sabe de inmediato de qué
+depende.
+
+\subsection{Qué hay dentro de un módulo}
+
+Un módulo también es un valor, y se le pueden hacer preguntas. \codigo{dir} devuelve los nombres
+que contiene:
+
+\programa{cap07}{mirar}
+
+La condición descarta los nombres que empiezan con guion bajo. Por convención, ese guion significa
+«uso interno».
+
+\section{Un archivo, dos usos}
+
+Cualquier programa que escribas ya es un módulo. Este tiene una función y una prueba:
+
+\programa{cap07}{recargos}
+
+La variable \codigo{__name__} la crea Python. Si ejecutas el archivo directamente, su valor es
+\codigo{"__main__"}. Si otro programa lo importa, es el nombre del módulo:
+
+\programa{cap07}{uso_recargos}
+
+Compara las dos salidas. En la segunda, la prueba no se ejecutó, porque la condición
+\codigo{__name__ == "__main__"} fue falsa. Con esas dos líneas, un archivo sirve como programa y
+como biblioteca a la vez.
+
+\begin{nota}{Importar es ejecutar}
+Al importar un módulo, Python ejecuta el archivo completo, de arriba abajo, la primera vez. Definir
+funciones no produce nada visible, pero un \codigo{print} suelto sí. Por eso el primer renglón de
+\codigo{recargos.py} apareció en ambos casos.
+\end{nota}
+
+\section{De los archivos al paquete}
+
+Esta es la estructura de \codigo{actuaria_tools} hasta ahora:
+
+\begin{lstlisting}[language={}]
+pyproject.toml
+actuaria_tools/
+    __init__.py
+    __main__.py
+    tasas.py
+    riesgo.py
+    acumulacion.py
+    cartera.py
+    verificacion.py
+\end{lstlisting}
+
+El archivo \codigo{__init__.py} es la recepción del paquete. Reúne las funciones de todos los módulos
+para que se puedan importar desde un solo lugar:
+
+\lstinputlisting{actuaria_tools/__init__.py}
+
+Gracias a él escribimos \codigo{from actuaria_tools import tasa_efectiva} sin recordar en qué archivo
+está. El punto en \codigo{from .tasas} significa «de esta misma carpeta». Se llama importación
+relativa.
+
+Los módulos también se citan entre sí: \codigo{cartera} usa \codigo{pago_siniestro}, que vive en
+\codigo{riesgo}. Lo importante es que las citas vayan en \textbf{un solo sentido}. Si \codigo{riesgo}
+necesitara además algo de \codigo{cartera}, cada uno esperaría a que el otro terminara de cargarse,
+y Python se detendría por una importación circular. La solución suele ser mover la parte común a un
+tercer módulo.
+
+\subsection{El acta de nacimiento: \texttt{pyproject.toml}}
+
+Para que una carpeta se pueda instalar, hay que describirla. De eso se encarga
+\codigo{pyproject.toml}:
+
+\lstinputlisting[language={}]{pyproject.toml}
+
+Los datos principales son el nombre, la versión mínima de Python y las dependencias, que por ahora
+no hay. La versión del paquete no aparece escrita: se lee de \codigo{__init__.py}. Tenerla en dos
+lugares sería pedir que algún día no coincidan.
+
+El número \codigo{0.1.0} sigue una convención de tres partes. La primera cambia cuando algo deja de
+ser compatible; la segunda, cuando se agregan funciones; la tercera, cuando se corrige un error. El
+0 inicial avisa que la biblioteca todavía puede cambiar mucho.
+
+\subsection{Instalar}
+
+Conviene instalar cada proyecto en un \textbf{entorno virtual}, una carpeta con su propio Python y sus
+propias bibliotecas. Así, dos proyectos pueden usar versiones distintas sin estorbarse. En la
+terminal, desde la carpeta donde está \codigo{pyproject.toml}:
+
+\begin{lstlisting}[language={}]
+python -m venv entorno
+entorno\Scripts\activate          (en Windows)
+source entorno/bin/activate       (en macOS y Linux)
+python -m pip install .
+\end{lstlisting}
+
+Tu compañera sigue esos pasos y ejecuta otra vez el programa del inicio, desde una carpeta
+cualquiera:
+
+\salida{cap07}{instalacion_despues}
+
+Si vas a seguir modificando la biblioteca, instálala con \codigo{python -m pip install -e .} La opción
+\codigo{-e} hace que Python use tus archivos directamente, y así cada cambio se nota sin volver a
+instalar.
+
+\needspace{8\baselineskip}
+\section{De la fórmula a la función}
+
+Quien instala una biblioteca ajena tiene derecho a preguntar si funciona. Ya tenemos la respuesta
+escrita, en los doctests; falta poder ejecutarlos todos con una instrucción. El módulo
+\codigo{doctest} de Python hace el trabajo.
+
+\subsection{Versión mínima}
+
+\programa{cap07}{version_minima}
+
+Cero fallas en los dos. Pero mira el módulo \codigo{gastos.py}:
+
+\lstinputlisting{ejemplos/cap07/gastos.py}
+
+La función \emph{resta} los gastos en lugar de sumarlos. No falló ninguna prueba porque no tiene
+ninguna. Cero fallas en cero pruebas no significa nada, y nuestro programa lo presentó como una
+buena noticia.
+
+\subsection{Versión con validación}
+
+\programa{cap07}{error_validacion}
+
+Ahora un módulo sin pruebas cuenta como un problema. No encontramos el error de la resta, pero sí
+sabemos que nadie lo ha buscado.
+
+\subsection{Versión final}
+
+\lstinputlisting[firstline=10,lastline=35]{actuaria_tools/verificacion.py}
+
+La primera función prueba un módulo y la segunda los recorre todos. \codigo{verificar} usa un
+\textbf{diccionario por comprensión}, igual que las listas del capítulo~\ref{cap:listas}, pero con
+parejas de clave y valor.
+
+Solo falta la puerta de entrada. Si un paquete contiene un archivo \codigo{__main__.py}, se puede
+ejecutar como si fuera un programa:
+
+\lstinputlisting{actuaria_tools/__main__.py}
+
+Quien instale la biblioteca escribe \codigo{python -m actuaria_tools} y obtiene su respuesta:
+
+\salida{cap07}{paquete}
+
+\needspace{20\baselineskip}
+\section{Errores frecuentes}
+
+\begin{errorfrecuente}{dejar pruebas sueltas en un módulo (herencia de C++)}
+En el material previo de este curso, cada programa tiene su función \codigo{main}, y lo que está
+adentro solo se ejecuta al correr ese programa. En Python no hay un \codigo{main} obligatorio, así que
+es fácil dejar la prueba al aire:
+
+\lstinputlisting{ejemplos/cap07/calculo_suelto.py}
+
+Al importar la función desde otro archivo, la prueba se cuela:
+\programa{cap07}{error_suelto}
+\textbf{Cómo evitarlo:} todo lo que no sea una definición va dentro de
+\codigo{if __name__ == "__main__":}.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{importar todo con asterisco}
+\programa{cap07}{error_estrella}
+Debían sumarse 150 pesos de gastos y no llegaron a 3. El asterisco trae \emph{todos} los nombres de \codigo{math}, y uno de ellos es
+\codigo{e}, la base de los logaritmos naturales. Nuestros gastos desaparecieron sin aviso. En un
+libro donde las variables se llaman \codigo{d}, \codigo{e} o \codigo{i}, el riesgo es constante.
+\textbf{Cómo evitarlo:} importa solo lo que necesitas, por su nombre.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{usar el nombre de un módulo para otra cosa}
+\programa{cap07}{error_tapado}
+El ciclo reutilizó el nombre \codigo{tasas}, que ahora es un número. El módulo sigue existiendo, pero
+ya no hay cómo llamarlo. \textbf{Cómo evitarlo:} no llames a una variable como a un módulo. Tampoco
+llames a tu archivo \codigo{random.py} o \codigo{statistics.py}: taparía al de Python.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{ejecutar directamente una pieza del paquete}
+\programa{cap07}{error_relativo}
+El punto significa «de esta misma carpeta de paquete», y un archivo ejecutado por su cuenta no
+pertenece a ninguno. \textbf{Cómo evitarlo:} las importaciones con punto son para los archivos de
+adentro. Desde afuera, usa el nombre completo: \codigo{from actuaria_tools.tasas import ...}
+\end{errorfrecuente}
+
+Los cuatro tienen que ver con los nombres: quién los define, dónde valen y quién los reemplaza.
+Cuando un \codigo{import} se comporte de forma extraña, empieza por imprimir el \codigo{__name__} del
+módulo.
+
+\section{Ejercicios}
+
+Las soluciones están en el apéndice~\ref{ap:soluciones}.
+
+\ejercicio{Tu primer módulo}
+Escribe un módulo con una función \codigo{pago_esperado}, de parámetros \codigo{distribucion},
+\codigo{d} y \codigo{u}, que devuelva el pago esperado. El primero es una lista de parejas
+$(x, \Pr(X = x))$. Valida que las probabilidades sumen 1, agrega
+un doctest y coloca una prueba con el modelo del capítulo~\ref{cap:condicionales} dentro de
+\codigo{if __name__ == "__main__":}.
+
+\ejercicio{Un reporte con dos módulos}
+Una cartera tiene dos pólizas vigentes. B-1 tiene deducible de 2\,000, pérdida máxima cubierta de
+40\,000 y prima de 9\,000; B-2, deducible de 5\,000, pérdida máxima cubierta de 60\,000 y prima de
+8\,000. Las edades son 30 y 58. Ocurre una pérdida de 12\,000 en B-1. Calcula la siniestralidad, que
+es el pago total entre la prima total, y repítela si el pago ocurre un año después e $i = 0.11$.
+Importa los módulos \codigo{cartera} y \codigo{tasas}, no las funciones sueltas.
+
+\ejercicio{Inventario de la biblioteca}
+Escribe \codigo{funciones_de(modulo)}, que devuelva los nombres de las funciones \emph{escritas} en un
+módulo, sin las que importó de otro. Cuenta las de \codigo{tasas}, \codigo{riesgo},
+\codigo{acumulacion} y \codigo{cartera}. \emph{Sugerencia:} \codigo{vars(modulo)} es un diccionario, y
+toda función tiene un atributo \codigo{__module__}.
+
+\ejercicio{Reescritura desde C++}
+\codigo{InteresSimple.cpp} tiene esta estructura:
+
+\begin{lstlisting}[language=C++]
+double interesSimple(double capital, double tasa, int periodos) {
+    return capital * (1 + tasa * periodos);
+}
+
+int main() {
+    // pide los datos, llama a la funcion e imprime
+}
+\end{lstlisting}
+
+Escríbelo como un módulo de Python con una función \codigo{interes_simple} y una función
+\codigo{main}, que use datos fijos en lugar de pedirlos. Debe funcionar al ejecutarlo y no imprimir
+nada al importarlo. ¿Qué tendrías que hacer en C++ para usar \codigo{interesSimple} desde otro
+programa?
+
+\ejercicio{Detección de errores}
+El siguiente programa debería calcular el monto a un año de una prima de 5\,000 pesos más gastos de
+300, al 10\,\%. Tiene \textbf{tres} problemas con los nombres y las importaciones. Solo uno cambia el
+resultado hoy; los otros dos esperan su turno.
+
+\programa{cap07}{error_ejercicio5}
+
+Calcula el valor correcto a mano, encuentra los tres y corrígelos.
+
+\section{Cierre}
+
+Una biblioteca es código que alguien más puede usar sin preguntarte. Para eso necesita orden, un
+nombre, una versión y una manera de demostrar que funciona. \codigo{actuaria_tools} ya tiene las
+cuatro cosas, y tú la construiste.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Concepto de programación & Aplicación actuarial \\
+\midrule
+Módulo & Una rama de la teoría: interés, riesgo, cartera \\
+Espacio de nombres & Que $d$ signifique dos cosas sin conflicto \\
+\codigo{__init__.py} & Punto único de acceso a las fórmulas \\
+\codigo{__name__} & Un cálculo que también funciona como biblioteca \\
+\codigo{pyproject.toml} & Compartir la biblioteca con el equipo \\
+Versión & Saber con qué fórmulas se hizo un cálculo \\
+Doctests reunidos & Evidencia de que los cálculos fueron probados \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Funciones añadidas a \texttt{actuaria\_tools}}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+En \codigo{verificacion.py} & Qué hace \\
+\midrule
+\codigo{probar_modulo(modulo)} & Ejecuta los doctests de un módulo \\
+\codigo{verificar()} & Prueba toda la biblioteca \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Nuestra biblioteca no depende de ninguna otra. En el siguiente capítulo aprovecharemos lo que acabas
+de aprender para usar dos que escribieron otros, NumPy y Pandas, y calcular con columnas completas en
+lugar de números sueltos.

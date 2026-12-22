@@ -24,3 +24,6 @@ documentos_personales/
 
 # Libro compilado (se genera con make libro)
 /libro.pdf
+
+# Restos de instalar el paquete
+*.egg-info/

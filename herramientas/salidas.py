@@ -27,7 +27,7 @@ def ejecutar(programa):
         if not programa.name.startswith("error_"):
             sys.exit(f"Fallo {programa.name}:\n{r.stderr}")
         texto += r.stderr.strip().splitlines()[-1] + "\n"
-    return texto
+    return texto.replace(f"{RAIZ}/", "")
 
 
 def main():

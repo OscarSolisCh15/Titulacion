@@ -1,0 +1,5 @@
+actuaria_tools 0.1.0
+actuaria_tools.tasas: 9 ejemplos correctos
+actuaria_tools.riesgo: 9 ejemplos correctos
+actuaria_tools.acumulacion: 14 ejemplos correctos
+actuaria_tools.cartera: 11 ejemplos correctos

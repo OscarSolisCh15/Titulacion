@@ -1,0 +1,2 @@
+0 fallas en riesgo
+ValueError: gastos no tiene doctests

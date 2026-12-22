@@ -185,3 +185,36 @@ Es imposible que toda la cartera valga menos que la cartera sin una póliza. Los
         programa se habría detenido ahí y el primer error habría quedado a la vista.
 \end{enumerate}
 \programa{cap05}{solucion_5}
+
+\needspace{12\baselineskip}
+\section{Capítulo \ref{cap:modulos}: Módulos y empaquetado}
+
+\solucion{7.1}{Tu primer módulo}
+\programa{cap07}{solucion_1}
+Es el mismo resultado del capítulo~\ref{cap:condicionales}. Las probabilidades se comparan con una
+tolerancia, porque la suma de varios \codigo{float} puede no ser exactamente 1.
+
+\solucion{7.2}{Un reporte con dos módulos}
+\programa{cap07}{solucion_2}
+Al escribir \codigo{cartera.} y \codigo{tasas.} se ve de dónde viene cada función, y queda claro que la
+\codigo{d} de las pólizas es un deducible.
+
+\solucion{7.3}{Inventario de la biblioteca}
+\programa{cap07}{solucion_3}
+\codigo{cartera} también contiene \codigo{pago_siniestro}, pero lo importó de \codigo{riesgo}. La
+comparación con \codigo{__module__} lo descarta.
+
+\solucion{7.4}{Reescritura desde C++}
+\programa{cap07}{solucion_4}
+En C++ habría que separar la función en su propio archivo, declararla en un encabezado \codigo{.h} y
+compilar ambos juntos, porque un programa no puede tener dos funciones \codigo{main}.
+
+\solucion{7.5}{Detección de errores}
+\begin{enumerate}
+  \item \codigo{from math import *} reemplaza los gastos \codigo{e} por la base de los logaritmos. Es el
+        que cambia el resultado.
+  \item \codigo{tasas = 0.10} tapa el módulo recién importado. No falla porque todavía nadie lo usa.
+  \item Las importaciones están después de una asignación. Si estuvieran al principio, el primer error
+        no habría ocurrido, porque \codigo{e = 300} se habría ejecutado al final.
+\end{enumerate}
+\programa{cap07}{solucion_5}

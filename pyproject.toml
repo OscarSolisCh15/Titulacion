@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actuaria-tools"
+description = "Funciones actuariales del libro Programacion en Python para Actuarios"
+requires-python = ">=3.11"
+dependencies = []
+dynamic = ["version"]
+
+[tool.setuptools]
+packages = ["actuaria_tools"]
+
+[tool.setuptools.dynamic]
+version = {attr = "actuaria_tools.__version__"}

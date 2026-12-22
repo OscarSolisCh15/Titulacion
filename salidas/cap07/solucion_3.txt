@@ -1,0 +1,5 @@
+actuaria_tools.tasas 5
+actuaria_tools.riesgo 3
+actuaria_tools.acumulacion 6
+actuaria_tools.cartera 3
+['portafolio_polizas', 'prima_total', 'pago_poliza']

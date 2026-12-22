@@ -1,5 +1,7 @@
 """actuaria_tools: biblioteca que se construye a lo largo del libro."""
 
+__version__ = "0.1.0"
+
 from .acumulacion import (
     capital_final,
     factor_acumulacion,

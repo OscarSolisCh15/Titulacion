@@ -1,18 +1,21 @@
 # Sin cache: evita verificar una version anterior de la biblioteca
 export PYTHONDONTWRITEBYTECODE = 1
 
-MODULOS = actuaria_tools/tasas.py actuaria_tools/riesgo.py actuaria_tools/acumulacion.py actuaria_tools/cartera.py
+MODULOS = actuaria_tools/tasas.py actuaria_tools/riesgo.py actuaria_tools/acumulacion.py actuaria_tools/cartera.py actuaria_tools/verificacion.py
 
-.PHONY: verificar salidas libro todo limpiar
+.PHONY: verificar salidas instalacion libro todo limpiar
 
 verificar:
-	@for f in $(MODULOS) ejemplos/cap*/solucion_*.py; do \
-		s=$$(PYTHONPATH=. python3 -m doctest $$f) || { echo "$$s"; exit 1; }; done
+	@printf '%s\n' $(MODULOS) ejemplos/cap*/solucion_*.py | PYTHONPATH=. xargs -P 4 -I{} \
+		sh -c 's=$$(python3 -m doctest {}) || { echo "$$s"; exit 1; }'
 	@echo "Doctests: correcto"
 	@python3 herramientas/salidas.py --verificar
 
 salidas:
 	python3 herramientas/salidas.py
+
+instalacion:
+	sh herramientas/instalacion.sh
 
 libro:
 	pdflatex -interaction=nonstopmode -halt-on-error libro.tex

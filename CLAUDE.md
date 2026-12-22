@@ -36,9 +36,13 @@ actuaria_tools/           Biblioteca Python que el libro construye
   riesgo.py               Capitulo 2
   acumulacion.py          Capitulos 3 y 4
   cartera.py              Capitulo 5
+  verificacion.py         Capitulo 7
+  __main__.py             Capitulo 7: python -m actuaria_tools
+pyproject.toml            Hace instalable la biblioteca (capitulo 7)
 ejemplos/capNN/           Programas de ejemplo que el libro muestra
 salidas/capNN/            Lo que imprime cada ejemplo. Se genera, no se edita
 herramientas/salidas.py   Ejecuta los ejemplos y genera o comprueba salidas/
+herramientas/instalacion.sh  Prueba la instalacion en un entorno limpio
 datos/                    Tablas de mortalidad y archivos de ejemplo
 Makefile                  make verificar | make salidas | make libro | make todo
 ```
@@ -120,6 +124,8 @@ La conversión a porcentaje ocurre solo al imprimir.
 make verificar    # corre los doctests y comprueba que salidas/ este al dia.
                   # Debe pasar antes de compilar.
 make salidas      # regenera salidas/ tras cambiar un ejemplo o la biblioteca
+make instalacion  # instala la biblioteca en un entorno temporal y guarda la salida.
+                  # Necesita internet; no forma parte de make verificar
 make libro        # compila libro.pdf (dos pasadas, sin shell-escape)
 make todo         # verificar + libro
 make limpiar      # borra .aux .log .out .toc
