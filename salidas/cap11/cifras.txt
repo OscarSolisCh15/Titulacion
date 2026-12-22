@@ -1,0 +1,3 @@
+\newcommand{\capOnceTir}{7.18}
+\newcommand{\capOnceSuma}{20,000}
+\newcommand{\capOnceVueltas}{34}

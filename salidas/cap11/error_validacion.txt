@@ -1,0 +1,2 @@
+7.1786%
+ValueError: f no cambia de signo entre a y b

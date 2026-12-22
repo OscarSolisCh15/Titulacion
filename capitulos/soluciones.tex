@@ -218,3 +218,36 @@ compilar ambos juntos, porque un programa no puede tener dos funciones \codigo{m
         no habría ocurrido, porque \codigo{e = 300} se habría ejecutado al final.
 \end{enumerate}
 \programa{cap07}{solucion_5}
+
+\needspace{12\baselineskip}
+\section{Capítulo \ref{cap:algoritmos}: Algoritmos numéricos}
+
+\solucion{11.1}{El costo de una comisión}
+\programa{cap11}{solucion_1}
+Una comisión del 3\,\% encarece mucho el crédito, porque se paga completa desde el primer día y el
+crédito dura solo un año.
+
+\solucion{11.2}{¿Cuántas tasas puede haber?}
+\programa{cap11}{solucion_2}
+La función \codigo{zip} forma parejas de elementos vecinos. Con un solo cambio de signo hay a lo más una
+TIR.
+
+\solucion{11.3}{Duración y convexidad}
+\programa{cap11}{solucion_3}
+La duración sola exagera la caída. Al agregar la convexidad, la estimación queda muy cerca del valor
+exacto.
+
+\solucion{11.4}{Reescritura desde C++}
+\programa{cap11}{solucion_4}
+La ecuación $C(1+i)^n - \text{objetivo} = 0$ se resuelve con el mismo algoritmo que la TIR. Solo cambia la
+función que se le entrega.
+
+\solucion{11.5}{Detección de errores}
+\begin{enumerate}
+  \item Las ramas de la bisección están invertidas: si \codigo{a} y \codigo{medio} tienen el mismo signo,
+        la raíz está del otro lado y hay que mover \codigo{a}.
+  \item Multiplicar por 12 da la tasa nominal, no la efectiva.
+  \item \codigo{start=1} descuenta todo un periodo de más. Es el error invisible: equivale a multiplicar
+        el VPN por $v$, que nunca es cero, así que la raíz no se mueve.
+\end{enumerate}
+\programa{cap11}{solucion_5}

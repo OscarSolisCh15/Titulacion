@@ -2,9 +2,9 @@
 
 import doctest
 
-from actuaria_tools import acumulacion, cartera, riesgo, tasas
+from actuaria_tools import acumulacion, cartera, flujos, riesgo, tasas
 
-MODULOS = (tasas, riesgo, acumulacion, cartera)
+MODULOS = (tasas, riesgo, acumulacion, cartera, flujos)
 
 
 def probar_modulo(modulo):

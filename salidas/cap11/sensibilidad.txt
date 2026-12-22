@@ -1,0 +1,2 @@
+Precio: 1,000.00   duracion: 4.3121 anios
+Al 9 %, estimado: 960.07   exacto: 961.10

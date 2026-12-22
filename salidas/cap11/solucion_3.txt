@@ -1,0 +1,4 @@
+Precio inicial: 849.01
+Con duracion:   758.48
+Con convexidad: 764.71
+Exacto:         764.39

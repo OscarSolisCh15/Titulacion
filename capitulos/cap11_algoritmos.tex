@@ -1,0 +1,336 @@
+% Capitulo 11. Funciones comprometidas en el registro: vpn() y tir()
+\chapter{Algoritmos numéricos}
+\label{cap:algoritmos}
+\input{salidas/cap11/cifras.txt}
+
+Te ofrecen una inversión. Pones 100\,000 pesos hoy y recibes 20\,000, 30\,000, 40\,000 y 30\,000
+al final de cada uno de los próximos cuatro años. En total ganas \capOnceSuma{} pesos. ¿Qué tasa de
+rendimiento te están ofreciendo?
+
+La pregunta parece de las que se resuelven despejando. Hay que encontrar la $i$ que cumple
+\[
+  -100\,000 + \frac{20\,000}{1+i} + \frac{30\,000}{(1+i)^2} + \frac{40\,000}{(1+i)^3}
+  + \frac{30\,000}{(1+i)^4} = 0.
+\]
+Es una ecuación de cuarto grado. Con cinco años sería de quinto, y para esas ya no existe una
+fórmula general con radicales. Con los 360 pagos de una hipoteca, ni pensarlo.
+
+Aun así, la respuesta existe y es \capOnceTir\,\% anual. En este capítulo aprenderás a encontrarla sin
+despejar: por aproximaciones cada vez mejores, hasta donde haga falta.
+
+\section{Por qué algunas ecuaciones necesitan un algoritmo}
+
+En los cursos de cálculo se demuestra que ciertas ecuaciones tienen solución. El teorema de Bolzano
+dice que si una función continua cambia de signo en un intervalo, en algún punto vale cero. Garantiza
+que la raíz existe, pero no dice cuál es.
+
+Un \textbf{algoritmo numérico} convierte esa garantía en un procedimiento. No entrega la solución
+exacta, sino una tan cercana como se pida. Para una tasa, diez decimales correctos son tan buenos
+como la fórmula que no tenemos.
+
+\section{Notación}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Símbolo & En Python & Significado \\
+\midrule
+$R_t$ & \codigo{flujos[t]} & Pago al final del periodo $t$, con signo \\
+$i$ & \codigo{i} & Tasa efectiva por periodo \\
+$v$ & --- & Factor de descuento, $v = 1/(1+i)$ \\
+$\bar{d}$ & \codigo{duracion} & Duración de Macaulay \\
+$\bar{v}$ & \codigo{modificada} & Duración modificada, $\bar{v} = \bar{d}/(1+i)$ \\
+$\bar{c}$ & \codigo{convexidad} & Convexidad \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Los ingresos llevan signo positivo y los egresos, negativo. Las barras distinguen a $\bar{d}$ y
+$\bar{v}$ de la tasa y el factor de descuento \cite{kellison}.
+
+\begin{definicion}{valor presente neto y tasa interna de retorno}
+El valor presente neto de los flujos $R_0, R_1, \dots, R_n$ es
+\begin{equation}
+  \mathrm{VPN}(i) = \sum_{t=0}^{n} v^t R_t = \sum_{t=0}^{n} \frac{R_t}{(1+i)^t}.
+  \label{eq:vpn}
+\end{equation}
+Una tasa interna de retorno (TIR) es una $i > -1$ tal que $\mathrm{VPN}(i) = 0$.
+\end{definicion}
+
+Decimos \emph{una} tasa y no \emph{la} tasa. La diferencia importa y volveremos a ella.
+
+\section{Representar y valuar un flujo}
+
+Los periodos empiezan en cero, igual que los índices de una lista. Es una coincidencia muy
+conveniente: el pago del periodo $t$ se guarda en la posición \codigo{t}. La función
+\codigo{enumerate} entrega ambas cosas a la vez:
+
+\programa{cap11}{flujo}
+
+Si en algún periodo no hay pago, se escribe un 0. Quitarlo recorrería los demás pagos un lugar.
+
+La ecuación~\eqref{eq:vpn} es una suma, y en Python cabe en una línea:
+
+\lstinputlisting[firstline=8,lastline=18]{actuaria_tools/flujos.py}
+
+Antes de buscar la raíz conviene ver cómo se comporta la función:
+
+\programa{cap11}{tanteo}
+
+Al 4\,\% la inversión vale más de lo que cuesta y al 8\,\%, menos. La función es continua, así que en
+algún punto intermedio vale cero. Eso es Bolzano, y ya tenemos un intervalo donde buscar.
+
+\section{Bisección: partir a la mitad}
+
+La idea es la que usarías para adivinar un número si solo te dijeran «más» o «menos». Evalúa el punto
+medio. Según el signo, la raíz quedó en una mitad o en la otra. Descarta la que no sirve y repite:
+
+\programa{cap11}{pasos}
+
+Mira la columna de los intervalos. Cada paso los reduce a la mitad. Después de $k$ pasos, el ancho es
+\begin{equation}
+  \frac{b-a}{2^k},
+  \label{eq:ancho}
+\end{equation}
+de modo que podemos saber \emph{antes de empezar} cuántos pasos harán falta. Para pasar de un ancho de
+1.5 a uno de $10^{-10}$ bastan \capOnceVueltas{}.
+
+La bisección tiene la forma de un \codigo{while}: no sabemos el número de vueltas, pero sí cuándo
+detenernos. La condición es que el intervalo sea más angosto que una \textbf{tolerancia}. No
+preguntamos si el VPN es exactamente cero, porque con \codigo{float} podría no serlo nunca.
+
+\needspace{8\baselineskip}
+\section{De la fórmula a la función}
+
+\subsection{Versión mínima}
+
+El método no sabe nada de inversiones. Solo necesita una función y un intervalo, así que recibe la
+función como argumento, igual que en el capítulo~\ref{cap:funciones}:
+
+\programa{cap11}{version_minima}
+
+El segundo resultado es falso. En el intervalo de 20\,\% a 100\,\% no hay ninguna raíz, pero el
+algoritmo no lo sabe. Descartó mitades hasta quedarse pegado al extremo y lo entregó como si fuera la
+respuesta.
+
+\subsection{Versión con validación}
+
+Un algoritmo hereda las hipótesis de su teorema. Bolzano pide un cambio de signo, y hay que comprobarlo:
+
+\programa{cap11}{error_validacion}
+
+\subsection{Versión final}
+
+\lstinputlisting[firstline=21,lastline=43]{actuaria_tools/flujos.py}
+
+La versión final añade la tolerancia como parámetro y una salida de emergencia: si entre \codigo{a} y
+\codigo{b} ya no cabe otro \codigo{float}, no tiene caso seguir.
+
+Con ella, la TIR se define en una línea:
+
+\lstinputlisting[firstline=46,lastline=59]{actuaria_tools/flujos.py}
+
+La palabra \codigo{lambda} crea una función pequeña sin nombre. Aquí significa «la función que a cada
+$i$ le asigna \codigo{vpn(flujos, i)}», con los flujos ya fijos. Es la notación $i \mapsto
+\mathrm{VPN}(i)$ de tus cursos.
+
+\programa{cap11}{uso_tir}
+
+Sustituir la solución en la ecuación original es la mejor prueba de cualquier método numérico.
+
+\subsection{Cuando hay más de una respuesta}
+
+Hay proyectos que cuestan al principio y también al final, como una mina que debe rehabilitar el
+terreno. Este flujo cambia de signo dos veces:
+
+\programa{cap11}{error_dos_tir}
+
+Tiene \emph{dos} tasas internas de retorno, ambas correctas, y en el intervalo de fábrica la función no
+encuentra un cambio de signo. No es un defecto del algoritmo, sino del concepto: con flujos así, la TIR
+no mide un rendimiento. Usa el VPN con una tasa que puedas justificar. Si primero hay solo egresos y
+después solo ingresos, la TIR es única y el problema no aparece.
+
+\subsection{Newton: ir por la tangente}
+
+La bisección solo aprovecha el signo. El método de Newton usa también la pendiente: sigue la tangente
+hasta que cruza el eje y repite desde ahí,
+\[
+  i_{k+1} = i_k - \frac{\mathrm{VPN}(i_k)}{\mathrm{VPN}'(i_k)}, \qquad
+  \mathrm{VPN}'(i) = -\sum_{t=1}^{n} t\, v^{t+1} R_t.
+\]
+
+\programa{cap11}{newton}
+
+En cuatro pasos llegó a lo que la bisección logra en más de treinta. A cambio, exige la derivada y, si
+empieza lejos, puede alejarse en lugar de acercarse. Por eso la biblioteca usa bisección: es lenta,
+pero si la función es continua y cambia de signo, no falla.
+
+\section{Duración: cuánto duele un cambio de tasa}
+
+La derivada que acabamos de usar tiene un significado financiero. Si la dividimos entre el valor
+presente, mide qué tan sensible es ese valor a la tasa:
+\begin{equation}
+  \bar{v} = -\frac{\mathrm{VPN}'(i)}{\mathrm{VPN}(i)} = \frac{\bar{d}}{1+i}, \qquad
+  \bar{d} = \frac{\sum t\, v^t R_t}{\sum v^t R_t}.
+  \label{eq:duracion}
+\end{equation}
+
+La \textbf{duración de Macaulay}, $\bar{d}$, es un promedio de los tiempos de pago, ponderado por el
+valor presente de cada uno. En la biblioteca reutiliza a \codigo{vpn} dos veces:
+
+\lstinputlisting[firstline=62,lastline=71]{actuaria_tools/flujos.py}
+
+Con ella se estima cuánto cambia el precio de un bono si la tasa sube un punto:
+
+\programa{cap11}{sensibilidad}
+
+La estimación es buena, pero se queda corta: sigue la tangente y el precio es una curva. Lo que se
+separa la curva de su tangente se mide con la \textbf{convexidad}, $\bar{c} =
+\mathrm{VPN}''(i)/\mathrm{VPN}(i)$, que calcula la función \codigo{convexidad}.
+
+\subsection{Inmunizar un pasivo}
+
+Una aseguradora debe pagar 500\,000 pesos dentro de cinco años y en el mercado solo hay bonos cupón
+cero a 3 y a 10 años. La tasa es del 8\,\%. ¿Cuánto debe comprar de cada uno para que un cambio de tasa
+no la deje sin recursos?
+
+La \textbf{inmunización de Redington} pide que activos y pasivos tengan:
+
+\begin{enumerate}
+  \item el mismo valor presente,
+  \item la misma duración,
+  \item mayor convexidad en los activos que en los pasivos.
+\end{enumerate}
+
+La duración de un cupón cero es su plazo. Si $w$ es la proporción invertida a 3 años, la segunda
+condición es $3w + 10(1-w) = 5$, de donde $w = 5/7$:
+
+\programa{cap11}{inmunizar}
+
+La tabla muestra el excedente, es decir, activos menos pasivos, si la tasa cambia de inmediato. Con la
+cartera inmunizada no es negativo en ningún caso: suba o baje la tasa, alcanza para pagar. Quien compró
+solo el bono a 10 años gana mucho si la tasa baja, pero no puede cumplir si sube.
+
+La protección tiene límites. Supone que la misma tasa se aplica a todos los plazos y que el cambio es
+pequeño. Además, con el paso del tiempo las duraciones dejan de coincidir y hay que ajustar la cartera.
+
+\needspace{20\baselineskip}
+\section{Errores frecuentes}
+
+\begin{errorfrecuente}{empezar en $t = 1$ (herencia de C++)}
+En el material previo de este curso, los ciclos de capitalización empiezan con
+\codigo{for (int t = 1; ...)}, y ahí es correcto. Al copiar el patrón para descontar un flujo que incluye
+el pago de hoy, todo se descuenta un periodo de más:
+\programa{cap11}{error_periodo_cero}
+Es un error traicionero, porque la TIR \emph{sí} sale bien: multiplicar todo el VPN por $v$ no cambia
+dónde vale cero. \textbf{Cómo evitarlo:} comprueba que con un solo flujo en $t = 0$ el VPN sea ese mismo
+flujo. Es uno de los doctests de \codigo{vpn}.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{pedir más precisión de la que existe}
+\programa{cap11}{error_tolerancia}
+Un \codigo{float} tiene unos 16 dígitos significativos. El intervalo llega a un ancho que ya no se
+puede partir y el ciclo sigue para siempre. \textbf{Cómo evitarlo:} usa tolerancias razonables. Para una
+tasa, $10^{-10}$ es más que suficiente.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{olvidar en qué periodo está la tasa}
+\programa{cap11}{error_unidades}
+Con pagos mensuales, la TIR es mensual. Reportarla como anual convierte un crédito caro en uno
+aparentemente regalado. \textbf{Cómo evitarlo:} multiplica por 12 solo para obtener la tasa nominal, y
+usa \codigo{tasa_efectiva} si vas a comparar con otras tasas anuales.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{elegir el proyecto con mayor TIR}
+\programa{cap11}{error_escala}
+A tiene mejor tasa, pero B crea más valor, porque invierte diez veces más. Si solo puedes elegir uno y
+tu costo de capital es 10\,\%, conviene B. \textbf{Cómo evitarlo:} para comparar proyectos excluyentes,
+usa el VPN con la misma tasa. La TIR no toma en cuenta el tamaño.
+\end{errorfrecuente}
+
+Ninguno de los cuatro es un error de sintaxis, y dos ni siquiera son de programación. Un algoritmo
+correcto puede responder con precisión la pregunta equivocada.
+
+\section{Ejercicios}
+
+Las soluciones están en el apéndice~\ref{ap:soluciones}.
+
+\ejercicio{El costo de una comisión}
+Un crédito de 10\,000 pesos se paga con doce mensualidades de 1\,000. Calcula su costo como tasa efectiva
+anual. Repite el cálculo si al inicio te descuentan una comisión de 300 pesos, de modo que solo recibes
+9\,700. ¿Te parece pequeña la comisión?
+
+\ejercicio{¿Cuántas tasas puede haber?}
+La regla de los signos de Descartes implica que el número de TIR mayores que $-1$ no supera el de cambios
+de signo de los flujos. Escribe \codigo{cambios_de_signo(flujos)}, que ignore los ceros. Aplícala a la
+inversión del inicio y a los flujos $-5\,000$, $11\,600$, $-6\,720$. Si en el segundo caso hay dos tasas,
+encuéntralas.
+
+\ejercicio{Duración y convexidad}
+Un bono paga 60 pesos al año durante siete años y 1\,000 más al vencimiento. Calcula su precio al 9\,\%.
+Estima el precio si la tasa sube a 11\,\%, primero solo con la duración y después con
+\[
+  \mathrm{VPN}(i + h) \approx \mathrm{VPN}(i)\left(1 - \bar{v}\,h + \tfrac{1}{2}\,\bar{c}\,h^2\right).
+\]
+Compara ambas con el valor exacto.
+
+\ejercicio{Reescritura desde C++}
+\codigo{CapitalObjetivo.cpp} conoce la tasa y busca el plazo:
+
+\begin{lstlisting}[language=C++]
+while (capital < capitalObjetivo) {
+    capital = capital * (1 + tasa);
+    periodos++;
+}
+\end{lstlisting}
+
+Resuelve en Python el problema inverso: \codigo{tasa_objetivo(C, objetivo, n)} conoce el plazo y busca la
+tasa. Usa \codigo{biseccion} e \codigo{interes_compuesto}. Pruébala para duplicar 10\,000 pesos en 8
+periodos y compárala con la fórmula, que en este caso sí se puede despejar.
+
+\ejercicio{Detección de errores}
+El siguiente programa debería calcular la tasa efectiva anual del crédito del primer ejercicio, sin
+comisión. Contiene \textbf{tres} errores, y uno de ellos no afecta el resultado.
+
+\programa{cap11}{error_ejercicio5}
+
+Encuéntralos y explica por qué uno es invisible.
+
+\section{Cierre}
+
+Un teorema te dice que la respuesta existe y un algoritmo la encuentra. Pero el algoritmo solo es tan
+confiable como sus hipótesis, y el resultado solo es útil si la pregunta era la correcta.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Concepto de programación & Aplicación actuarial \\
+\midrule
+Lista indexada desde 0 & Flujo $R_0, R_1, \dots, R_n$ \\
+\codigo{enumerate} & Descontar cada pago según su periodo \\
+Bisección y tolerancia & Tasa interna de retorno, con la precisión deseada \\
+\codigo{lambda} & El VPN como función de la tasa \\
+Método de Newton & La derivada, que es la base de la duración \\
+Reutilizar \codigo{vpn} & Duración, convexidad e inmunización \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Funciones añadidas a \texttt{actuaria\_tools}}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Función en \codigo{flujos.py} & Qué calcula \\
+\midrule
+\codigo{vpn(flujos, i)} & Valor presente neto \\
+\codigo{biseccion(f, a, b, tol)} & Raíz de una función continua \\
+\codigo{tir(flujos, a, b)} & Tasa interna de retorno por periodo \\
+\codigo{duracion(flujos, i)} & Duración de Macaulay, $\bar{d}$ \\
+\codigo{convexidad(flujos, i)} & Convexidad, $\bar{c}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Aquí sabíamos con certeza qué se pagaría y cuándo. En un seguro de vida, el pago depende de que alguien
+viva o muera. En el siguiente capítulo esa incertidumbre entrará a la cuenta.
