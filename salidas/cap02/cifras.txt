@@ -1,0 +1,3 @@
+\newcommand{\capDosPagoA}{0}
+\newcommand{\capDosPagoB}{15,000}
+\newcommand{\capDosPagoC}{45,000}

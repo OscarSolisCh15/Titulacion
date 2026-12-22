@@ -1,0 +1,2 @@
+45000
+ValueError: u debe ser mayor que d

@@ -34,8 +34,11 @@ actuaria_tools/           Biblioteca Python que el libro construye
   __init__.py
   tasas.py                Capitulo 1
   riesgo.py               Capitulo 2
+ejemplos/capNN/           Programas de ejemplo que el libro muestra
+salidas/capNN/            Lo que imprime cada ejemplo. Se genera, no se edita
+herramientas/salidas.py   Ejecuta los ejemplos y genera o comprueba salidas/
 datos/                    Tablas de mortalidad y archivos de ejemplo
-Makefile                  make verificar | make libro | make todo
+Makefile                  make verificar | make salidas | make libro | make todo
 ```
 
 Un capítulo nunca se escribe dentro de `libro.tex`. Siempre en su propio archivo
@@ -110,7 +113,9 @@ La conversión a porcentaje ocurre solo al imprimir.
 ## Flujo de trabajo
 
 ```bash
-make verificar    # corre todos los doctests. Debe pasar antes de compilar.
+make verificar    # corre los doctests y comprueba que salidas/ este al dia.
+                  # Debe pasar antes de compilar.
+make salidas      # regenera salidas/ tras cambiar un ejemplo o la biblioteca
 make libro        # compila libro.pdf (dos pasadas, sin shell-escape)
 make todo         # verificar + libro
 make limpiar      # borra .aux .log .out .toc

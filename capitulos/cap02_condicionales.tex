@@ -1,0 +1,407 @@
+% Capitulo 2. Funcion comprometida en el registro: clasificar_riesgo()
+\chapter{Estructuras condicionales}
+\label{cap:condicionales}
+\input{salidas/cap02/cifras.txt}
+
+Tres asegurados con el mismo seguro de auto chocan la misma semana. Los daños son de
+3\,000, 20\,000 y 80\,000 pesos. El contrato es idéntico para los tres: deducible de
+5\,000 pesos y pérdida máxima cubierta de 50\,000. ¿Cuánto recibe cada uno?
+
+El primero recibe \capDosPagoA{} pesos; el segundo, \capDosPagoB{}; el tercero,
+\capDosPagoC{}. No hay una sola cuenta que se aplique igual a los tres. En un caso no
+se paga, en otro se resta el deducible y en el último entra en juego el tope. Antes de
+calcular hay que \emph{decidir} en qué caso estamos.
+
+Hasta ahora nuestros programas ejecutaban todas sus líneas, de arriba abajo, sin
+importar los datos. En este capítulo aprenderán a elegir.
+
+\section{Por qué un contrato necesita decisiones}
+
+Un contrato de seguro está lleno de la palabra «si»: si la pérdida supera el deducible,
+si la póliza está vigente, si la causa está cubierta. En matemáticas, esas
+condiciones aparecen en las funciones definidas por partes, con una llave y varios
+renglones. Al leerlas eliges el renglón que te toca casi sin pensarlo.
+
+La computadora necesita que esa elección sea explícita. Hay que decirle qué pregunta
+hacer, en qué orden y qué hacer con cada respuesta. Escribirlo así tiene una ventaja:
+te obliga a decidir qué pasa en los bordes. ¿Qué ocurre si la pérdida es
+\emph{exactamente} igual al deducible? En el pizarrón es fácil pasarlo por alto; en el
+código, alguna rama tiene que hacerse cargo.
+
+\section{Notación}
+
+Seguimos la notación de \emph{Loss Models} \cite{klugman}.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Símbolo & En Python & Significado \\
+\midrule
+$X$ & \codigo{X} & Monto de la pérdida \\
+$d$ & \codigo{d} & Deducible \\
+$u$ & \codigo{u} & Pérdida máxima cubierta \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La pérdida $X$ es lo que cuesta el daño; el pago es lo que entrega la aseguradora. Con
+deducible $d$ y pérdida máxima cubierta $u$, donde $d < u$, el pago por pérdida es
+\begin{equation}
+  Y^L = (X \wedge u) - (X \wedge d) =
+  \begin{cases}
+    0,     & X \le d, \\
+    X - d, & d < X < u, \\
+    u - d, & X \ge u,
+  \end{cases}
+  \label{eq:pago}
+\end{equation}
+donde $X \wedge u$ es el menor de los dos valores. Observa el último renglón: $u$ no es
+el pago máximo. Es la pérdida a partir de la cual el pago deja de crecer. Lo más que
+paga la aseguradora es $u - d$.
+
+\begin{definicion}{función indicadora}
+La indicadora de un evento $A$ vale 1 si el evento ocurre y 0 si no ocurre. Para el
+evento «la pérdida supera el deducible»,
+\begin{equation}
+  I_{\{X > d\}} =
+  \begin{cases}
+    1, & X > d, \\
+    0, & X \le d.
+  \end{cases}
+  \label{eq:indicadora}
+\end{equation}
+\end{definicion}
+
+La indicadora es la decisión más simple posible: una pregunta con respuesta de sí o no,
+convertida en un número con el que se pueden hacer cuentas.
+
+\begin{nota}{Una letra, dos significados}
+En el capítulo~\ref{cap:variables}, $d$ era la tasa de descuento. Aquí es el deducible.
+No es un descuido: la teoría del interés y la teoría del riesgo usan la misma letra, y
+la vas a encontrar así en los libros. En lugar de inventar un símbolo nuevo, separamos
+los temas en dos archivos de la biblioteca, \codigo{tasas.py} y \codigo{riesgo.py}.
+Dentro de cada uno, \codigo{d} tiene un solo significado.
+
+\programa{cap02}{colision}
+
+El nombre del módulo, antes del punto, dice de cuál \codigo{d} se trata.
+\end{nota}
+
+\section{La pregunta: expresiones de tipo \texttt{bool}}
+
+En el capítulo anterior vimos que comparar dos cantidades produce un \codigo{bool}. Esa
+es la materia prima de toda decisión:
+
+\programa{cap02}{comparaciones}
+
+La variable \codigo{supera} guarda la respuesta a la pregunta «¿$X > d$?». Falta hacer
+algo con ella.
+
+\section{\texttt{if} y \texttt{else}: dos caminos}
+
+La instrucción \codigo{if} ejecuta un bloque solo cuando la condición es verdadera. Con
+\codigo{else} indicamos qué hacer en caso contrario:
+
+\programa{cap02}{decision}
+
+Hay dos detalles de escritura que Python no perdona:
+
+\begin{itemize}
+  \item La línea del \codigo{if} y la del \codigo{else} terminan en \textbf{dos puntos}.
+  \item El bloque que depende de ellas lleva \textbf{sangría}, por costumbre de cuatro
+        espacios. En C++ las llaves delimitan el bloque y la sangría es cortesía; en
+        Python, la sangría \emph{es} el delimitador.
+\end{itemize}
+
+Por eso «Expediente revisado» se imprime siempre: al no tener sangría, ya no pertenece
+al \codigo{else}. Si le agregaras cuatro espacios, solo aparecería cuando no hay pago.
+
+\section{\texttt{elif}: más de dos caminos}
+
+El contrato tiene tres tramos, no dos. Para encadenar preguntas se usa \codigo{elif},
+contracción de \emph{else if}:
+
+\programa{cap02}{tramos}
+
+Python revisa las condiciones de arriba abajo y ejecuta \textbf{solo la primera que se
+cumple}. Las demás ni siquiera las evalúa. Eso tiene dos consecuencias.
+
+La primera es que cada pregunta puede apoyarse en las anteriores. Si llegamos al
+\codigo{elif}, ya sabemos que $X \le d$ es falso, así que basta preguntar
+\codigo{X < u}. No hace falta repetir que $X > d$.
+
+La segunda es que \textbf{el orden importa}. Cambiar de lugar dos condiciones puede
+cambiar el resultado, como veremos en los errores frecuentes.
+
+\subsection{Una cadena de condiciones es una partición}
+
+En probabilidad, una partición del espacio muestral es una colección de eventos que no
+se traslapan y que juntos cubren todo. Los tres tramos del contrato lo son:
+\[
+  \{X \le d\}, \qquad \{d < X < u\}, \qquad \{X \ge u\}.
+\]
+Cualquier pérdida cae en uno y solo en uno. Una cadena \codigo{if}--\codigo{elif}--%
+\codigo{else} tiene la misma estructura: ejecuta exactamente una rama. El
+\codigo{else} final recoge todo lo que las condiciones anteriores no atraparon.
+
+Conviene usar esta idea como prueba. Antes de escribir la cadena, pregúntate si tus
+eventos forman una partición. Si dos se traslapan, el orden decidirá por ti. Si queda un
+hueco, algún siniestro se quedará sin respuesta o acabará en la rama equivocada.
+
+\section{Combinar condiciones}
+
+Los operadores \codigo{and}, \codigo{or} y \codigo{not} unen preguntas. Corresponden a
+la intersección, la unión y el complemento de eventos:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+En Python & Eventos & Es verdadero cuando \\
+\midrule
+\codigo{A and B} & $A \cap B$ & Se cumplen las dos \\
+\codigo{A or B} & $A \cup B$ & Se cumple al menos una \\
+\codigo{not A} & $A^{c}$ & No se cumple $A$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\programa{cap02}{logicos}
+
+La segunda línea muestra una cortesía de Python: \codigo{d < X < u} se escribe como en
+matemáticas y significa lo mismo que la primera. La tercera es falsa porque la póliza no
+está vigente, aunque la pérdida supere el deducible.
+
+\begin{nota}{Cuidado al volver a C++}
+En C++, \codigo{d < X < u} también compila, pero no pregunta lo mismo. Primero evalúa
+\codigo{d < X}, que da 0 o 1, y después compara \emph{ese} número con \codigo{u}. Con
+$d = 5\,000$, $X = 80\,000$ y $u = 50\,000$ el resultado es verdadero, aunque
+$X$ sea mayor que $u$. En C++ hay que escribir \codigo{d < X && X < u}.
+\end{nota}
+
+En ausencia de paréntesis, \codigo{not} se evalúa primero, luego \codigo{and} y al final
+\codigo{or}. Cuando mezcles \codigo{and} con \codigo{or}, pon paréntesis aunque no hagan
+falta: quien lea el código no tendrá que recordar la regla.
+
+\section{De la fórmula a la función}
+
+\subsection{La indicadora}
+
+La ecuación~\eqref{eq:indicadora} se traduce renglón por renglón:
+
+\lstinputlisting[firstline=8,lastline=19]{actuaria_tools/riesgo.py}
+
+Hay formas más breves de escribir lo mismo:
+
+\programa{cap02}{indicadora_corta}
+
+La primera es una \textbf{expresión condicional}: un \codigo{if} que cabe en una línea y
+produce un valor. La segunda aprovecha que, al convertirlos en enteros, \codigo{True}
+vale 1 y \codigo{False} vale 0. Para Python, un \codigo{bool} ya es casi una indicadora.
+En la biblioteca dejamos la versión larga porque se parece más a la fórmula.
+
+\subsection{El pago: versión mínima}
+
+Ahora la ecuación~\eqref{eq:pago}. Los tres renglones de la llave son las tres ramas:
+
+\programa{cap02}{version_minima}
+
+Los tres primeros resultados son los pagos de nuestros asegurados. El cuarto es
+absurdo: con $d$ y $u$ invertidos, la función responde que el pago es negativo, como si
+el asegurado le debiera dinero a la compañía por haber chocado.
+
+\subsection{Versión con validación}
+
+La fórmula supone que $d < u$ y que los montos no son negativos. Si el código depende de
+una hipótesis, le toca comprobarla:
+
+\programa{cap02}{error_validacion}
+
+Las validaciones van al principio y son \codigo{if} independientes, sin \codigo{elif}.
+No son casos del contrato, sino requisitos que deben cumplirse todos antes de empezar.
+
+\subsection{Versión final: separar la decisión del cálculo}
+
+La función anterior hace dos trabajos: decide el tramo y calcula el pago. A veces solo
+interesa lo primero, por ejemplo, para contar cuántos siniestros alcanzaron el tope.
+Por eso la biblioteca los separa. La decisión vive en \codigo{clasificar_riesgo}:
+
+\lstinputlisting[firstline=22,lastline=49]{actuaria_tools/riesgo.py}
+
+Observa los doctests: prueban a propósito $X = d$ y $X = u$. Los errores de una función
+por partes se esconden en las fronteras, así que ahí conviene probarla.
+
+El cálculo queda en \codigo{pago_siniestro}, que se apoya en la clasificación y hereda
+sus validaciones:
+
+\lstinputlisting[firstline=52,lastline=68]{actuaria_tools/riesgo.py}
+
+\subsection{De un siniestro a un espacio muestral}
+
+Hasta aquí conocíamos la pérdida. Antes de que ocurra, $X$ es una variable aleatoria.
+Supongamos un modelo discreto muy pequeño, con probabilidades hipotéticas:
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$x$ & 0 & 3\,000 & 20\,000 & 80\,000 \\
+\midrule
+$\Pr(X = x)$ & 0.80 & 0.10 & 0.07 & 0.03 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La esperanza de una indicadora es la probabilidad de su evento:
+\[
+  E\left[I_{\{X > d\}}\right]
+  = 1 \cdot \Pr(X > d) + 0 \cdot \Pr(X \le d) = \Pr(X > d).
+\]
+Podemos calcularla sumando, sobre todos los resultados, la indicadora por su
+probabilidad. Con la misma idea se obtiene el pago esperado:
+
+\programa{cap02}{espacio_muestral}
+
+Compara los dos números. La aseguradora paga pocas veces, pero cuando paga, el monto es
+considerable. El pago esperado por póliza es la base de la prima, y volveremos a él
+muchas veces. También volveremos a este programa, porque repetir a mano un término por
+cada resultado solo es viable con cuatro. En el capítulo~3 lo hará un ciclo.
+
+\section{Errores frecuentes}
+
+\begin{errorfrecuente}{preguntar en el orden equivocado}
+\programa{cap02}{error_orden}
+Una pérdida de 80\,000 cumple \codigo{X > d}, así que Python toma la primera rama y no
+llega a la segunda. El tope del contrato está escrito, pero nunca se aplica.
+\textbf{Cómo detectarlo:} prueba al menos un valor por cada rama. \textbf{Cómo
+evitarlo:} recorre los tramos en orden, de menor a mayor o de mayor a menor.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{escribir \texttt{else if} (herencia de C++)}
+El programa \codigo{ClasificacionTasa.cpp} del material previo de este curso clasifica
+una tasa con \codigo{else if}. Al pasarlo a Python es natural escribir lo mismo:
+\programa{cap02}{error_elseif}
+Después de \codigo{else}, Python espera los dos puntos y encuentra otra cosa. Es un error
+de sintaxis: el programa no llega a ejecutar ni la primera línea. \textbf{Cómo
+evitarlo:} en Python es una sola palabra, \codigo{elif}.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{abreviar una condición con \texttt{or}}
+\programa{cap02}{error_or}
+En español decimos «si la causa es robo o incendio», pero Python lee
+\codigo{(causa == "robo") or ("incendio")}. Un texto que no está vacío cuenta como
+verdadero, de modo que la condición se cumple \emph{siempre}. El primer bloque acaba de
+cubrir una inundación. \textbf{Cómo evitarlo:} repite la comparación completa a cada lado
+del \codigo{or}, como en el segundo bloque.
+\end{errorfrecuente}
+
+\begin{errorfrecuente}{dejar un hueco en la frontera}
+\programa{cap02}{error_frontera}
+Las condiciones usan \codigo{<} y \codigo{>}, pero ninguna contempla la igualdad. Cuando
+$X = d$ no se ejecuta ninguna rama, y una función que termina sin \codigo{return}
+devuelve \codigo{None}, el valor que Python usa para decir «nada». \textbf{Cómo
+detectarlo:} prueba siempre los valores frontera. \textbf{Cómo evitarlo:} asigna cada
+igualdad a una rama, aquí con \codigo{X <= d}, y después cierra la cadena con
+\codigo{else}. Poner solo el \codigo{else} no basta: $X = d$ caería en «pago maximo».
+\end{errorfrecuente}
+
+De los cuatro, solo el segundo produce un mensaje de error. Los otros tres devuelven una
+respuesta equivocada con toda tranquilidad.
+
+\section{Ejercicios}
+
+\ejercicio{Coaseguro}
+Muchos contratos pagan solo una proporción $\alpha$ de la pérdida que excede el
+deducible, con $0 < \alpha \le 1$. El pago es entonces
+$\alpha\left[(X \wedge u) - (X \wedge d)\right]$. Escribe la función
+\codigo{pago_coaseguro(X, d, u, alpha)} a partir de \codigo{pago_siniestro}. Valida
+$\alpha$ y calcula los pagos de los tres asegurados del inicio con $\alpha = 0.80$.
+
+\ejercicio{Deducible de franquicia}
+Con una franquicia, si la pérdida no supera $d$ no se paga nada, pero si la supera se
+paga \emph{completa}. Escribe \codigo{pago_franquicia(X, d)}, sin tope de cobertura, y
+compárala con el deducible ordinario para $X = 5\,000$, $X = 5\,001$ y $X = 20\,000$,
+con $d = 5\,000$. ¿Qué incentivo crea la franquicia para quien tiene una pérdida apenas
+menor que el deducible?
+
+\ejercicio{Álgebra de indicadoras}
+Sean $A = \{X > 5\,000\}$ y $B = \{X > 50\,000\}$. Para $X = 3\,000$, $20\,000$ y
+$80\,000$, comprueba con un programa que
+\[
+  I_{A \cap B} = I_A\, I_B
+  \qquad \text{y} \qquad
+  I_{A \cup B} = I_A + I_B - I_A\, I_B.
+\]
+Usa \codigo{and} y \codigo{or} para los lados izquierdos. Explica por qué en la segunda
+igualdad se resta el producto.
+
+\ejercicio{Reescritura desde C++}
+Este es el núcleo de \codigo{ClasificacionTasa.cpp}:
+
+\begin{lstlisting}[language=C++]
+if (tasa < 0) {
+    cout << "La tasa ingresada no es valida." << endl;
+} else if (tasa < 0.05) {
+    cout << "Tasa baja." << endl;
+} else if (tasa < 0.10) {
+    cout << "Tasa media." << endl;
+} else {
+    cout << "Tasa alta." << endl;
+}
+\end{lstlisting}
+
+Conviértelo en una función \codigo{clasificar_tasa(i)} que \emph{devuelva} la categoría
+en lugar de imprimirla y que lance un \codigo{ValueError} si la tasa es negativa. Agrega
+doctests para los valores frontera 0.05 y 0.10. ¿Qué responde tu función si alguien
+escribe 5 en lugar de 0.05? ¿Debería aceptarlo?
+
+\ejercicio{Detección de errores}
+Una póliza cubre pérdidas por robo o asalto, con deducible de 5\,000 y pérdida máxima
+cubierta de 50\,000. El siguiente programa debería calcular el pago por un daño de
+80\,000 causado por un sismo:
+
+\programa{cap02}{error_ejercicio5}
+
+El pago correcto es cero, porque el sismo no está cubierto. El programa contiene
+\textbf{cuatro} errores y ninguno produce un mensaje. Encuéntralos y corrígelos.
+\emph{Sugerencia:} prueba también una pérdida de 80\,000 por robo, y un asalto con la
+póliza no vigente.
+
+\section{Cierre}
+
+Un contrato de seguro es una función por partes, y una función por partes es una cadena
+de condiciones. Si los casos forman una partición y las fronteras están asignadas, el
+código responde bien ante cualquier pérdida. Si no, tarde o temprano llegará un
+siniestro que lo demuestre.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Concepto de programación & Aplicación actuarial \\
+\midrule
+Expresión \codigo{bool} & Preguntar si la pérdida supera el deducible \\
+\codigo{if} y \codigo{else} & Función indicadora de un siniestro \\
+\codigo{elif} & Tramos de un contrato con deducible y tope \\
+Cadena de condiciones & Partición del espacio muestral \\
+\codigo{and}, \codigo{or}, \codigo{not} & Intersección, unión y complemento de eventos \\
+\codigo{raise ValueError} & Rechazar un contrato mal definido \\
+Módulos separados & Distinguir los dos significados de $d$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Funciones añadidas a \texttt{actuaria\_tools}}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Función en \codigo{riesgo.py} & Qué calcula \\
+\midrule
+\codigo{indicadora(X, d)} & $I_{\{X > d\}}$ \\
+\codigo{clasificar_riesgo(X, d, u)} & Tramo del contrato en que cae la pérdida \\
+\codigo{pago_siniestro(X, d, u)} & Pago por pérdida, $(X \wedge u) - (X \wedge d)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Nuestros programas ya deciden, pero todavía hacen cada cosa una sola vez. En el
+siguiente capítulo aprenderán a repetir, y con eso podremos seguir un capital periodo
+por periodo.

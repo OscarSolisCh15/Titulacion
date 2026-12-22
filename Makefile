@@ -1,4 +1,4 @@
-MODULOS = actuaria_tools/tasas.py
+MODULOS = actuaria_tools/tasas.py actuaria_tools/riesgo.py
 
 .PHONY: verificar salidas libro todo limpiar
 

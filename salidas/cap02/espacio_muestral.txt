@@ -1,0 +1,2 @@
+Probabilidad de pago: 0.10
+Pago esperado: 2,400.00

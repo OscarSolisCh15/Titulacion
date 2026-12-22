@@ -15,6 +15,7 @@
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage{listings}
+\usepackage{needspace}
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks]{hyperref}
 
@@ -72,6 +73,7 @@
 \newcommand{\codigo}[1]{\texttt{\detokenize{#1}}}
 % \programa{capitulo}{nombre}: codigo de ejemplos/ seguido de su salida real
 \newcommand{\programa}[2]{%
+  \par\needspace{3\baselineskip}%
   \lstinputlisting{ejemplos/#1/#2.py}%
   \salida{#1}{#2}}
 \newcommand{\salida}[2]{%
