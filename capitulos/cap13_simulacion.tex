@@ -3,33 +3,73 @@
 \label{cap:simulacion}
 \input{salidas/cap13/cifras.txt}
 
-Una aseguradora tiene mil pólizas de auto como las del capítulo~\ref{cap:condicionales}: deducible de
-5\,000 pesos y pérdida máxima cubierta de 50\,000. Espera pagar unos \capTreceMedia{} pesos de siniestros
-al año. ¿Le basta con tener esa cantidad?
+El pago total de una aseguradora en un periodo es la suma de un número aleatorio de montos aleatorios. Su media y su varianza se obtienen con facilidad, pero su distribución rara vez tiene una
+expresión cerrada, en particular cuando los contratos incluyen deducibles y límites de cobertura. Sin embargo, las decisiones sobre capital y solvencia dependen de esa distribución y no solo
+de su media.
 
-No. Ese es el promedio, y aproximadamente la mitad de los años cuestan más. Si quiere poder pagar en 99 de
-cada 100 años, necesita alrededor de \capTreceAlto{} pesos.
-
-El primer número se obtiene con una fórmula. El segundo exige conocer la distribución completa del pago
-anual, que depende de cuántos siniestros haya y de cuánto cueste cada uno. En lugar de deducirla, en este
-capítulo vamos a \emph{producirla}: haremos que la computadora viva diez mil años de esa aseguradora y
-contaremos lo que pasó.
+En este capítulo se estudia el método de Monte Carlo como herramienta para aproximarla. Se definen los modelos de frecuencia y severidad, se justifica la generación de variables aleatorias y se
+construye la función \codigo{simular_cartera}.
 
 \begin{nota}{Parámetros ficticios}
-La cartera y sus parámetros son inventados. En la práctica se estiman con la experiencia de la compañía.
+La cartera de este capítulo y sus parámetros son hipotéticos. En la práctica se estiman a partir de la experiencia de cada compañía.
 \end{nota}
 
-\section{Por qué simular}
+\section{Fundamentos de la simulación}
 
-El pago total de un año es una suma con un número aleatorio de términos aleatorios. Su media se calcula con
-facilidad y su varianza también, pero su distribución casi nunca tiene una fórmula cerrada. Si además hay
-deducibles, topes y causas excluidas, la dificultad crece con cada cláusula.
+\begin{definicion}{Simulación Monte Carlo}
+La \emph{simulación Monte Carlo} es un método que aproxima características de una variable aleatoria $S$ mediante una muestra $S_1, \dots, S_n$ de realizaciones independientes, generadas por
+computadora a partir de un modelo probabilístico.
+\end{definicion}
 
-La simulación evita el problema. Si puedes describir \emph{cómo ocurre} un año, puedes repetirlo miles de
-veces. Es el método de \textbf{Monte Carlo}, y se apoya en la ley de los grandes números: el promedio de
-muchas repeticiones independientes se acerca al valor esperado.
+El método se fundamenta en la ley de los grandes números, según la cual el promedio de las realizaciones converge a $E[S]$ cuando esta existe. No requiere conocer la distribución de $S$; es
+suficiente describir el proceso que la genera.
 
-\section{Notación}
+\begin{definicion}{Generador de números pseudoaleatorios}
+Un \emph{generador de números pseudoaleatorios} es un algoritmo determinista que produce una sucesión con propiedades estadísticas semejantes a las de una muestra uniforme en $[0, 1)$. El valor que
+determina la sucesión se denomina \emph{semilla}.
+\end{definicion}
+
+En Python, el módulo \codigo{random} proporciona un generador. Con la misma semilla, la sucesión es idéntica:
+
+\programa{cap13}{azar}
+
+La posibilidad de reproducir la sucesión es una ventaja, pues permite revisar y auditar los resultados. En este capítulo, el generador se almacena en la variable \codigo{azar} y se entrega como
+argumento a cada función que lo requiere.
+
+\section{Modelo colectivo de riesgo}
+
+\begin{definicion}{Modelo colectivo de riesgo}
+\label{def:colectivo}
+Sea $N$ el número de siniestros de un periodo y sean $Y_1, Y_2, \dots$ los pagos correspondientes, independientes entre sí, con la misma distribución que $Y$ e independientes de $N$. El pago total del
+periodo es \cite{klugman}
+\begin{equation}
+  S = Y_1 + Y_2 + \cdots + Y_N, \qquad S = 0 \text{ si } N = 0.
+  \label{eq:colectivo}
+\end{equation}
+\end{definicion}
+
+La variable $N$ se denomina \emph{frecuencia} e $Y$, \emph{severidad}. Se supone que $N$ tiene distribución Poisson con media $\lambda$ y que la pérdida $X$ tiene distribución exponencial con media
+$\theta$. El pago $Y$ se obtiene al aplicar a $X$ el deducible $d$ y la pérdida máxima cubierta $u$ de la ecuación~\eqref{eq:pago}.
+
+\begin{proposicion}{Media y varianza del pago total}
+\label{prop:media}
+En el modelo colectivo se cumple $E[S] = E[N]\,E[Y]$. Si además $N$ tiene distribución Poisson con media $\lambda$, entonces $\mathrm{Var}(S) = \lambda\,E[Y^2]$.
+\end{proposicion}
+
+\begin{proof}
+Al condicionar sobre $N$ se tiene $E[S \mid N] = N\,E[Y]$ y $\mathrm{Var}(S \mid N) = N\,\mathrm{Var}(Y)$. De la primera igualdad se obtiene $E[S]$. Por la fórmula de la varianza total,
+\[
+  \mathrm{Var}(S) = E[N]\,\mathrm{Var}(Y) + \mathrm{Var}(N)\,E[Y]^2 = \lambda\left(\mathrm{Var}(Y) + E[Y]^2\right) = \lambda\,E[Y^2]. \qedhere
+\]
+\end{proof}
+
+\begin{definicion}{Prima de riesgo pura y percentil}
+\label{def:prima}
+La \emph{prima de riesgo pura} de una cartera de pólizas homogéneas es $E[S]$ dividida entre el número de pólizas. El \emph{percentil} $\pi_p$ de $S$ es el menor valor $s$ tal que
+$\Pr(S \leq s) \geq p$. En el contexto de solvencia, $\pi_p$ se denomina \emph{valor en riesgo} al nivel $p$.
+\end{definicion}
+
+La prima de riesgo pura cubre el costo esperado de los siniestros. El percentil indica el capital necesario para cumplir con las obligaciones con probabilidad $p$.
 
 \begin{center}
 \begin{tabular}{@{}lll@{}}
@@ -37,197 +77,259 @@ muchas repeticiones independientes se acerca al valor esperado.
 Símbolo & En Python & Significado \\
 \midrule
 $N$ & \codigo{N} & Número de siniestros en el periodo \\
-$\lambda$ & \codigo{lam} & Media de $N$, con distribución Poisson \\
+$\lambda$ & \codigo{lam} & Media de $N$ \\
 $X$ & \codigo{X} & Monto de una pérdida \\
-$\theta$ & \codigo{theta} & Media de $X$, con distribución exponencial \\
-$Y$ & \codigo{pago(azar)} & Pago por una pérdida, con deducible $d$ y máximo $u$ \\
+$\theta$ & \codigo{theta} & Media de $X$ \\
+$Y$ & \codigo{pago(azar)} & Pago por una pérdida \\
 $S$ & \codigo{S} & Pago total del periodo \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-El parámetro $\lambda$ no puede llamarse \codigo{lambda}, porque esa palabra ya tiene un uso en Python.
-Lo escribimos \codigo{lam}. Y otra colisión de la literatura: en \emph{Loss Models}, $\theta$ es un
-parámetro de escala; en otros textos, y en los ejercicios del capítulo~\ref{cap:funciones}, es el recargo
-de seguridad.
+El parámetro $\lambda$ se escribe \codigo{lam}, ya que \codigo{lambda} es una palabra reservada de Python. Por otra parte, $\theta$ denota aquí un parámetro de escala, conforme a \emph{Loss Models};
+en el capítulo~\ref{cap:funciones} se utilizó para el recargo de seguridad, de acuerdo con otra convención de la literatura.
 
-\begin{definicion}{modelo colectivo de riesgo}
-El pago total del periodo es \cite{klugman}
-\begin{equation}
-  S = Y_1 + Y_2 + \cdots + Y_N, \qquad S = 0 \text{ si } N = 0,
-  \label{eq:colectivo}
-\end{equation}
-donde los $Y_j$ son independientes entre sí, tienen la misma distribución y no dependen de $N$. Entonces
-$E[S] = E[N]\,E[Y]$. La \emph{prima de riesgo pura} es $E[S]$ repartida entre las pólizas.
-\end{definicion}
+\section{Generación de variables aleatorias}
 
-\section{Azar que se puede repetir}
+El generador produce valores uniformes. La siguiente proposición permite transformarlos en valores de cualquier otra distribución.
 
-El módulo \codigo{random} produce números \textbf{pseudoaleatorios}: parecen azar, pero salen de un cálculo
-que empieza en una \textbf{semilla}. Con la misma semilla, la secuencia es idéntica:
+\begin{proposicion}{Transformada inversa}
+\label{prop:inversa}
+Sea $F$ una función de distribución continua y estrictamente creciente en el soporte de la variable, y sea $U$ uniforme en $(0,1)$. Entonces $X = F^{-1}(U)$ tiene función de distribución $F$.
+\end{proposicion}
 
-\programa{cap13}{azar}
+\begin{proof}
+Como $F$ es creciente, $F^{-1}(U) \leq x$ equivale a $U \leq F(x)$. Por lo tanto, $\Pr(X \leq x) = \Pr(U \leq F(x)) = F(x)$.
+\end{proof}
 
-Lejos de ser un defecto, es lo que permite que alguien revise tu trabajo. Una simulación sin semilla no se
-puede auditar, porque cada ejecución da otro resultado. En este capítulo el generador es una variable, a la
-que llamamos \codigo{azar}, y se entrega a cada función que lo necesita.
-
-\section{Del uniforme a cualquier distribución}
-
-El método \codigo{random} devuelve un número uniforme entre 0 y 1. De ahí se obtiene todo lo demás. Para una
-variable discreta, se parte el intervalo en tramos del tamaño de cada probabilidad y se ve en cuál cayó:
-
-\programa{cap13}{discreta}
-
-Las proporciones se parecen a 0.6, 0.3 y 0.1, sin ser iguales. Es una partición, como en el
-capítulo~\ref{cap:condicionales}, pero ahora la elige el azar.
-
-La misma idea funciona con cualquier distribución. Si $F$ es la función de distribución y $U$ es uniforme,
-$F^{-1}(U)$ tiene distribución $F$. Se llama \textbf{transformada inversa}. Para la exponencial,
-$F(x) = 1 - e^{-x/\theta}$, y al despejar resulta $X = -\theta \ln(1 - U)$:
+Para la distribución exponencial, $F(x) = 1 - e^{-x/\theta}$. Al despejar se obtiene $X = -\theta \ln(1-U)$:
 
 \lstinputlisting[firstline=38,lastline=48]{actuaria_tools/simulacion.py}
 
-Para la Poisson no hay una inversa que se pueda despejar, así que se busca: se acumulan probabilidades hasta
-rebasar el uniforme, con la recurrencia $\Pr(N = n) = \Pr(N = n-1)\,\lambda/n$. Lo verás en la primera
-versión de la función.
+En una variable discreta se aplica la misma idea: el intervalo $(0,1)$ se divide en segmentos cuya longitud es la probabilidad de cada valor, y se identifica el segmento que contiene a $U$.
 
-\section{Estimar es aproximar, y hay que decir cuánto}
+\ejemplo{Simulación de una variable discreta}
+El número de siniestros de una póliza toma los valores 0, 1 y 2 con probabilidades 0.6, 0.3 y 0.1.
 
-El modelo de la cartera ocupa su propio archivo, \codigo{modelo.py}. Observa que el pago reutiliza el contrato
-del capítulo~\ref{cap:condicionales}:
+\programa{cap13}{discreta}
+
+\interpretacion[de los resultados]
+Las proporciones observadas son cercanas a las probabilidades del modelo, sin coincidir con ellas. La diferencia es consecuencia del tamaño finito de la muestra. Los segmentos forman una partición en
+el sentido de la definición~\ref{def:particion}, y la estructura condicional identifica cuál contiene al valor uniforme.
+
+La distribución Poisson se simula del mismo modo. Las probabilidades se acumulan hasta exceder el valor uniforme, mediante la recurrencia
+\begin{equation}
+  \Pr(N = 0) = e^{-\lambda}, \qquad \Pr(N = n) = \Pr(N = n-1)\,\frac{\lambda}{n}, \quad n \geq 1.
+  \label{eq:poisson}
+\end{equation}
+
+\section{Precisión de la estimación}
+
+\begin{definicion}{Error estándar}
+Sea $s$ la desviación estándar de una muestra de tamaño $n$. El \emph{error estándar} de la media muestral es $s/\sqrt{n}$. Para $n$ grande, un intervalo de confianza aproximado al 95\,\% para la media
+es
+\[
+  \overline{S} \pm 1.96\, \frac{s}{\sqrt{n}}.
+\]
+\end{definicion}
+
+El error estándar disminuye con la raíz cuadrada del número de simulaciones: para reducirlo a la décima parte se requieren cien veces más. Toda estimación obtenida por simulación debe presentarse
+acompañada de su error estándar.
+
+Para evaluar la precisión conviene disponer de un caso con solución exacta.
+
+\begin{proposicion}{Pago esperado con pérdida exponencial}
+\label{prop:exacta}
+Si $X$ tiene distribución exponencial con media $\theta$, entonces $E[Y] = \theta\left(e^{-d/\theta} - e^{-u/\theta}\right)$.
+\end{proposicion}
+
+\begin{proof}
+Para $k \geq 0$ se tiene $E[X \wedge k] = \int_0^k \Pr(X > x)\,dx = \int_0^k e^{-x/\theta}\,dx = \theta\left(1 - e^{-k/\theta}\right)$. El resultado se obtiene de
+$Y = (X \wedge u) - (X \wedge d)$.
+\end{proof}
+
+\section{Aplicación actuarial. Cartera de seguros de automóvil}
+
+\ejemplo{Modelo de la cartera}
+\label{ej:cartera}
+Considérese una cartera hipotética de 1\,000 pólizas con las siguientes características:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Concepto & Valor \\
+\midrule
+Número esperado de siniestros al año, $\lambda$ & 50 \\
+Pérdida media, $\theta$ & \$20\,000 \\
+Deducible, $d$ & \$5\,000 \\
+Pérdida máxima cubierta, $u$ & \$50\,000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El modelo se almacena en el archivo \codigo{modelo.py}. El pago utiliza la función \codigo{pago_siniestro} del capítulo~\ref{cap:condicionales}:
 
 \lstinputlisting{ejemplos/cap13/modelo.py}
 
-En este caso sí se conoce el valor exacto del pago medio,
-$E[Y] = \theta\left(e^{-d/\theta} - e^{-u/\theta}\right)$, y sirve para medir qué tan buena es la simulación:
+La estimación del pago medio se compara con el valor de la proposición~\ref{prop:exacta}:
 
 \programa{cap13}{convergencia}
 
-El \textbf{error estándar} es $s/\sqrt{n}$, donde $s$ es la desviación estándar de la muestra. Dice qué
-distancia es normal entre la estimación y el valor verdadero. La raíz cuadrada es costosa: para reducir el
-error a la décima parte hay que simular cien veces más. Una estimación sin su error estándar está incompleta.
+\interpretacion[de los resultados]
+El error estándar disminuye conforme aumenta $n$, en la proporción prevista. La distancia entre la estimación y el valor exacto es del mismo orden que el error estándar.
 
-\needspace{8\baselineskip}
-\section{De la fórmula a la función}
+\needspace{17\baselineskip}
+\section{Desarrollo del algoritmo}
 
-\subsection{Versión mínima}
+\begin{algoritmo}{Simulación del modelo colectivo}{media $\lambda$, procedimiento para generar un pago, número de simulaciones $n$, semilla.}{muestra $S_1, \dots, S_n$.}
+  \item Verificar que $\lambda \geq 0$ y $n \geq 1$.
+  \item Crear el generador con la semilla indicada.
+  \item Para $k = 1, \dots, n$:
+  \begin{enumerate}[nosep,label=\alph*)]
+    \item generar $N$ con distribución Poisson de media $\lambda$, mediante~\eqref{eq:poisson};
+    \item generar $N$ pagos independientes y almacenar su suma como $S_k$.
+  \end{enumerate}
+  \item Devolver la muestra.
+\end{algoritmo}
 
-La ecuación~\eqref{eq:colectivo} se lee como instrucciones: genera $N$, genera $N$ pagos y súmalos. Eso es un
-año. El parámetro \codigo{pago} es una función, así que el mismo simulador sirve para cualquier contrato:
+El procedimiento para generar un pago se recibe como una función, de modo que el simulador puede aplicarse a cualquier contrato. La versión sin validaciones es la siguiente:
 
 \programa{cap13}{version_minima}
 
-La segunda lista es sospechosa. Con $\lambda = -50$, que no tiene sentido, la función no se queja: informa que
-en ningún año hubo siniestros. Para una aseguradora sería una noticia estupenda y completamente falsa.
-
-\subsection{Versión con validación}
-
-La versión de la biblioteca rechaza ese valor:
+En la segunda llamada, $\lambda = -50$ carece de significado. La función no lo detecta e informa que no hubo siniestros en ningún año, resultado que podría interpretarse como válido. La versión de la
+biblioteca rechaza el argumento:
 
 \programa{cap13}{error_validacion}
 
-También rechaza $\lambda$ demasiado grande. Alrededor de 745, $e^{-\lambda}$ es tan pequeño que un
-\codigo{float} lo guarda como cero, y el algoritmo devolvería cero siniestros por otro camino.
+También se rechazan valores de $\lambda$ mayores que 700. Alrededor de 745, $e^{-\lambda}$ es menor que el mínimo \codigo{float} positivo y se representa como cero, con lo que la
+recurrencia~\eqref{eq:poisson} deja de ser aplicable.
 
-\subsection{Versión final}
+\section{Implementación y resultados}
+
+\begin{especificacion}{simular_cartera(lam, pago, n, semilla)}
+\codigo{lam} & \codigo{float} & Número esperado de siniestros por periodo & $0 \leq \lambda \leq 700$ \\
+\codigo{pago} & función & Recibe el generador y devuelve el pago de un siniestro & --- \\
+\codigo{n} & \codigo{int} & Número de simulaciones & $n \geq 1$ \\
+\codigo{semilla} & \codigo{int} & Valor inicial del generador & --- \\
+\resultado{\codigo{list}}{Pago total $S$ de cada periodo simulado}
+\end{especificacion}
 
 \lstinputlisting[firstline=51,lastline=72]{actuaria_tools/simulacion.py}
 
-Dos funciones más resumen lo simulado. \codigo{estimar_media} devuelve la media y su error estándar.
-\codigo{percentil} ordena los valores y toma el que acumula la proporción pedida:
+Dos funciones adicionales resumen la muestra. La primera, \codigo{estimar_media}, devuelve la media y su error estándar. La segunda calcula el percentil conforme a la definición~\ref{def:prima}:
 
 \lstinputlisting[firstline=87,lastline=98]{actuaria_tools/simulacion.py}
 
-\section{La distribución del pago anual}
-
-Diez mil años de la aseguradora:
+\ejemplo{Distribución del pago anual}
+\label{ej:resultados}
+Se simulan 10\,000 años de la cartera del ejemplo~\ref{ej:cartera}:
 
 \programa{cap13}{resultados}
 
-Los percentiles responden la pregunta del inicio. En finanzas y solvencia, el percentil 99 se llama
-\emph{valor en riesgo} al 99\,\%.
+\interpretacion
+El pago anual esperado es de aproximadamente \$\capTreceMedia{}. Sin embargo, la mediana es cercana a la media, por lo que en casi la mitad de los años el pago excede el valor esperado. Para cumplir con las
+obligaciones en 99 de cada 100 años se requieren alrededor de \$\capTreceAlto{}. La diferencia entre ambas cantidades debe cubrirse mediante recargos y capital.
 
-Mira ahora el intervalo de confianza: \textbf{no contiene el valor exacto}. ¿Está mal el programa? No
-necesariamente. Un intervalo al 95\,\% falla, por construcción, cerca de 5 de cada 100 veces. La manera de
-saber si fue mala suerte o un error es repetir el experimento con muchas semillas:
-
-\programa{cap13}{cobertura}
-
-La proporción es la que debe ser, así que el simulador es correcto y a la semilla 2026 le tocó fallar.
-Podríamos haberla cambiado por otra más vistosa. No lo hicimos, y tú tampoco deberías: elegir la semilla
-según el resultado es una forma de manipular los datos.
-
-Un histograma muestra la forma de la distribución. Cada asterisco representa unos 60 años:
+El siguiente histograma muestra la forma de la distribución. Cada asterisco representa aproximadamente 60 años simulados:
 
 \programa{cap13}{histograma}
 
-\subsection{Por qué las carteras son grandes}
-
-En el capítulo~\ref{cap:listas} vimos que una mala semana arruinaba a una aseguradora de cinco pólizas. Ahora
-podemos medirlo. Con una frecuencia de 0.05 siniestros por póliza:
+\ejemplo{Efecto del tamaño de la cartera}
+Se supone una frecuencia de 0.05 siniestros por póliza y se comparan carteras de distinto tamaño. Las últimas dos columnas expresan la desviación estándar y el percentil 99 como proporción de la media.
 
 \programa{cap13}{tamanos}
 
-La prima de riesgo por póliza es casi la misma en todos los casos. Lo que cambia es la incertidumbre. Con cinco
-pólizas, prepararse para el percentil 99 exige varias veces el pago medio; con diez mil, basta un margen
-pequeño. Ese es el negocio del seguro: agrupar riesgos para que el total sea predecible.
+\interpretacion
+La prima de riesgo por póliza es semejante en todos los casos, salvo el error de estimación. La incertidumbre relativa, en cambio, disminuye con el tamaño. Con cinco pólizas, el percentil 99 es varias veces
+el pago medio; con diez mil, lo excede en una proporción reducida. Este resultado cuantifica la vulnerabilidad observada en el capítulo~\ref{cap:listas} y expresa el principio fundamental del seguro: la
+agrupación de riesgos independientes reduce la variabilidad relativa del total.
 
 \needspace{20\baselineskip}
-\section{Errores frecuentes}
+\section{Validación y errores frecuentes}
 
-\begin{errorfrecuente}{sembrar dentro del ciclo (herencia de C++)}
-En el material previo de este curso, \codigo{srand(time(0))} aparece una sola vez, antes del ciclo. Al reescribir
-los programas es fácil meter esa línea adentro:
+En el ejemplo~\ref{ej:resultados}, el intervalo de confianza no contiene el valor exacto de $E[S]$. Este hecho no implica un error en el programa, pues un intervalo al 95\,\% excluye el valor verdadero en
+aproximadamente 5 de cada 100 muestras. Para distinguir entre ambas posibilidades se repite el experimento con distintas semillas:
+
+\programa{cap13}{cobertura}
+
+La proporción es consistente con el nivel de confianza, lo que respalda la implementación. No es metodológicamente aceptable sustituir la semilla porque el resultado obtenido con ella sea desfavorable.
+
+\begin{errorfrecuente}{Inicialización del generador dentro del ciclo (procedente de C++)}
+En los programas del material previo, \codigo{srand(time(0))} aparece una sola vez, antes del ciclo. Al reescribirlos, la instrucción equivalente puede colocarse por descuido en su interior:
 \programa{cap13}{error_semilla}
-Cada vuelta reinicia la secuencia y simula el mismo siniestro. \textbf{Cómo evitarlo:} crea el generador una
-vez, al principio, y pásalo a las funciones.
+La sucesión se reinicia en cada iteración y se obtiene siempre el mismo siniestro. \textbf{Prevención:} crear el generador una sola vez y entregarlo como argumento.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{multiplicar en lugar de sumar}
+\begin{errorfrecuente}{Producto en lugar de suma}
 \programa{cap13}{error_multiplicar}
-$N \cdot Y$ supone que todos los siniestros del año cuestan lo mismo. La media es prácticamente igual, y por eso
-el error pasa inadvertido, pero la desviación se dispara. \textbf{Cómo evitarlo:} genera un pago distinto por
-siniestro, y compara también la dispersión.
+La expresión $N \cdot Y$ supone que todos los siniestros del periodo tienen el mismo monto. La media es prácticamente igual, por lo que el error puede pasar inadvertido, pero la desviación estándar aumenta de
+manera considerable. \textbf{Prevención:} generar un pago por cada siniestro y comparar la varianza con la proposición~\ref{prop:media}.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{aplicar el contrato al promedio}
+\begin{errorfrecuente}{Aplicación del contrato a la pérdida media}
 \programa{cap13}{error_promedio}
-El pago de la pérdida media no es la media de los pagos, porque el deducible y el tope no son lineales. En
-símbolos, $E[g(X)] \neq g(E[X])$ en general. \textbf{Cómo evitarlo:} aplica el contrato a cada pérdida y promedia
-al final.
+El pago correspondiente a la pérdida media no es igual al pago medio, ya que la función de pago no es lineal. En general, $E[g(X)] \neq g(E[X])$. \textbf{Prevención:} aplicar el contrato a cada pérdida y promediar
+después.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{estimar la cola con pocas simulaciones}
+\begin{errorfrecuente}{Estimación de percentiles extremos con pocas simulaciones}
 \programa{cap13}{error_pocas}
-Con 50 simulaciones, el percentil 99 es simplemente el máximo, y cambia mucho con la semilla. \textbf{Cómo
-evitarlo:} los eventos raros necesitan más simulaciones que la media. Repite con varias semillas y observa
-cuánto se mueve el resultado.
+Con 50 simulaciones, el percentil 99 coincide con el máximo de la muestra y varía de manera importante con la semilla. \textbf{Prevención:} utilizar un número mayor de simulaciones que el requerido para la media y
+repetir el cálculo con varias semillas.
 \end{errorfrecuente}
 
-Los cuatro producen números verosímiles. En simulación no hay una respuesta exacta que los delate, así que
-conviene probar primero el programa en un caso con solución conocida.
+Los cuatro errores producen resultados verosímiles. Por ello, todo programa de simulación debe probarse previamente en un caso con solución conocida.
+
+\section{Síntesis del capítulo}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Concepto de programación & Aplicación actuarial \\
+\midrule
+Semilla & Resultados reproducibles y auditables \\
+Transformada inversa & Generación de frecuencias y severidades \\
+Función como argumento & Simulador aplicable a cualquier contrato \\
+Media y error estándar & Prima de riesgo pura y su precisión \\
+Percentil de una lista & Valor en riesgo \\
+Repetición con distintas semillas & Validación del simulador \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Funciones incorporadas a \texttt{actuaria\_tools}}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Función en \codigo{simulacion.py} & Descripción \\
+\midrule
+\codigo{simular_poisson(lam, azar)} & Genera un número de siniestros \\
+\codigo{simular_exponencial(theta, azar)} & Genera una pérdida \\
+\codigo{simular_cartera(lam, pago, n, semilla)} & Simula $n$ valores de $S$ \\
+\codigo{estimar_media(valores)} & Calcula la media y su error estándar \\
+\codigo{percentil(valores, p)} & Calcula un percentil de la muestra \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \section{Ejercicios}
 
-Usan el archivo \codigo{modelo.py}. Las soluciones están en el apéndice~\ref{ap:soluciones}.
+Los ejercicios utilizan el archivo \codigo{modelo.py}. Las soluciones se encuentran en el apéndice~\ref{ap:soluciones}.
 
-\ejercicio{¿Alcanzan las primas?}
-Si la aseguradora cobra exactamente la prima de riesgo, ¿con qué probabilidad los siniestros del año superan las
-primas? Repite con recargos de 10\,\% y 30\,\%. \emph{Sugerencia:} una probabilidad es la media de una
-indicadora, y también tiene error estándar.
+\ejercicio{Suficiencia de la prima}
+Estimar la probabilidad de que el pago anual exceda las primas cobradas, si estas son iguales a la prima de riesgo pura. Repetir el cálculo con recargos de 10\,\% y 30\,\%. \emph{Sugerencia:} por la
+proposición~\ref{prop:indicadora}, una probabilidad es la esperanza de una indicadora, por lo que también tiene error estándar.
 
-\ejercicio{El precio del deducible}
-Calcula la prima de riesgo por póliza con deducibles de 0, 5\,000 y 10\,000 pesos y la misma $u$. Usa la misma
-semilla en los tres casos. ¿Por qué ayuda eso a compararlos?
+\ejercicio{Efecto del deducible}
+Calcular la prima de riesgo por póliza con deducibles de \$0, \$5\,000 y \$10\,000 y la misma $u$. Utilizar la misma semilla en los tres casos y explicar la ventaja de este procedimiento para la comparación.
 
-\ejercicio{Colas pesadas}
-Cambia la pérdida exponencial por una Pareto con $\alpha = 3$ y $\theta = 40\,000$, que tiene la misma media, y
-elimina el deducible y el tope. Por transformada inversa, $X = \theta\left[(1-U)^{-1/\alpha} - 1\right]$. Compara
-la media y el percentil 99 de $S$ con los del caso exponencial, también sin contrato.
+\ejercicio{Distribuciones de cola pesada}
+Sustituir la pérdida exponencial por una Pareto con $\alpha = 3$ y $\theta = 40\,000$, que tiene la misma media, sin deducible ni límite de cobertura. Por transformada inversa,
+$X = \theta\left[(1-U)^{-1/\alpha} - 1\right]$. Comparar la media y el percentil 99 de $S$ con los del caso exponencial en las mismas condiciones.
 
 \ejercicio{Reescritura desde C++}
-Este es el núcleo de \codigo{EsperanzaEmpirica.cpp}:
+El siguiente fragmento pertenece a \codigo{EsperanzaEmpirica.cpp}:
 
 \begin{lstlisting}[language=C++]
 srand(time(0));
@@ -239,53 +341,12 @@ for (int i = 0; i < n; i++) {
 double esperanza = suma / n;
 \end{lstlisting}
 
-Escribe \codigo{esperanza_empirica(n, semilla)}, que devuelva la media y su error estándar. ¿Cuál es el valor
-exacto? ¿Qué ventaja tiene recibir la semilla en lugar de usar la hora?
+Implementar \codigo{esperanza_empirica(n, semilla)}, que devuelva la media y su error estándar. Determinar el valor exacto de la esperanza y explicar la ventaja de recibir la semilla en lugar de utilizar la hora
+del sistema.
 
 \ejercicio{Detección de errores}
 El siguiente programa contiene \textbf{tres} errores. El resultado es imposible para el percentil 99.
 
 \programa{cap13}{error_ejercicio5}
 
-Encuéntralos. ¿Cuál de ellos hace que todas las simulaciones sean iguales?
-
-\section{Cierre}
-
-Simular es describir un proceso con tanta precisión que una computadora pueda vivirlo. En este capítulo se
-juntaron casi todas las piezas del libro: condicionales para el contrato, ciclos para los años, listas para los
-resultados y funciones que reciben funciones.
-
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
-\toprule
-Concepto de programación & Aplicación actuarial \\
-\midrule
-Semilla & Resultados que se pueden auditar \\
-Transformada inversa & Generar frecuencias y montos \\
-Función como argumento & Un simulador para cualquier contrato \\
-Media y error estándar & Prima de riesgo pura y su precisión \\
-Percentil de una lista & Valor en riesgo \\
-Repetir con otras semillas & Validar el propio simulador \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-\subsection*{Funciones añadidas a \texttt{actuaria\_tools}}
-
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Función en \codigo{simulacion.py} & Qué hace \\
-\midrule
-\codigo{simular_poisson(lam, azar)} & Genera un número de siniestros \\
-\codigo{simular_exponencial(theta, azar)} & Genera una pérdida \\
-\codigo{simular_cartera(lam, pago, n, semilla)} & Simula $n$ valores de $S$ \\
-\codigo{estimar_media(valores)} & Media y error estándar \\
-\codigo{percentil(valores, p)} & Percentil de los valores simulados \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-La primera función del libro convertía una tasa. Esta última estima cuánto dinero necesita una aseguradora
-para cumplir sus promesas. Entre una y otra no hubo magia, solo fórmulas escritas con cuidado, una sobre
-otra.
+Identificarlos y señalar cuál de ellos provoca que todas las simulaciones sean iguales.

@@ -1,0 +1,44 @@
+% Presentacion. Identidad editorial y convenciones del texto
+\chapter*{Presentación}
+\phantomsection
+\addcontentsline{toc}{chapter}{Presentación}
+\markboth{Presentación}{}
+
+\emph{Programación en Python para Actuarios} es un texto universitario de carácter teórico-práctico, orientado al desarrollo del pensamiento algorítmico mediante la formalización matemática, la
+representación computacional y la resolución de problemas propios de la disciplina actuarial.
+
+Su exposición sigue un enfoque deductivo y progresivo, en el que cada concepto se introduce mediante una definición precisa, se desarrolla a través de sus propiedades fundamentales y posteriormente se
+implementa en Python mediante aplicaciones actuariales. Está dirigido a estudiantes de los primeros semestres de la Licenciatura en Actuaría y no requiere experiencia previa en programación.
+
+\section*{Organización de los capítulos}
+
+Cada capítulo desarrolla un tema de programación y un contenido actuarial relacionado, de acuerdo con la siguiente secuencia:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Etapa & Propósito \\
+\midrule
+Definición formal & Establecer el concepto con precisión \\
+Interpretación conceptual & Explicar su significado y su utilidad \\
+Propiedades y notación & Obtener las relaciones que se implementarán \\
+Representación en Python & Asociar cada elemento matemático con uno del lenguaje \\
+Aplicación actuarial & Plantear un problema propio de la disciplina \\
+Desarrollo del algoritmo & Describir los pasos de la solución \\
+Implementación y resultados & Escribir, documentar y ejecutar la función \\
+Interpretación de los resultados & Relacionar la salida con el problema original \\
+Validación y errores frecuentes & Verificar el programa e identificar fallas comunes \\
+Ejercicios & Aplicar lo estudiado a situaciones nuevas \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Convenciones}
+
+\begin{itemize}[itemsep=2pt,parsep=0pt]
+  \item Las definiciones, proposiciones, ejemplos, algoritmos y errores frecuentes se numeran por capítulo.
+  \item Se utiliza la notación actuarial internacional. En el código, los parámetros conservan el símbolo de la fórmula.
+  \item Las tasas se expresan en forma decimal y las cantidades monetarias, en pesos mexicanos.
+  \item El código y las salidas se escriben sin acentos. Toda salida se obtuvo al ejecutar el programa que la precede.
+  \item Las funciones de cada capítulo se integran en la biblioteca \codigo{actuaria_tools}, con su documentación, la validación de sus argumentos y pruebas ejecutables.
+\end{itemize}

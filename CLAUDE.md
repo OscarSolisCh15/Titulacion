@@ -100,7 +100,13 @@ alguna, pregunta antes de actuar.
 | $P$ | `P` | Prima |
 | $n$ | `n` | Plazo en periodos |
 | $C$ | `C` | Capital inicial |
+| $C_0$, $C_1$ | `C_0`, `C_1` | Capital al inicio y monto al final de un periodo (definición 1.1) |
 | $R$ | `R` | Pago periódico |
+| $Y^L$ | — | Pago de la aseguradora por pérdida |
+| $N$ | `N` | Número de siniestros en el periodo |
+| $S$ | `S` | Pago total de la cartera |
+| $\lambda$ | `lam` | Media de $N$ (Poisson) |
+| $\theta$ | `theta` | Parámetro de escala de la pérdida (capítulo 13); recargo de seguridad (capítulo 4) |
 
 **Colisión conocida:** `d` significa tasa de descuento en `tasas.py` y deducible
 en `riesgo.py`. Es una colisión real de la literatura actuarial. No se resuelve
@@ -138,25 +144,61 @@ El preámbulo usa `listings`, **no** `minted`. Es deliberado: `minted` exige
 
 ---
 
+## Identidad editorial
+
+Definida por el autor. Aplica a todos los capítulos, incluidos los pendientes.
+
+*Programación en Python para Actuarios* es un texto universitario de carácter
+teórico-práctico. Su exposición es deductiva y progresiva: cada concepto se
+introduce con una definición precisa, se desarrolla a través de sus propiedades y
+después se implementa en Python mediante aplicaciones actuariales.
+
+| Estilo | Presencia | En qué se refleja |
+|---|---|---|
+| Académico didáctico | 60 % | Explicación después de cada definición; transición natural entre matemáticas y código; lenguaje accesible para primeros semestres |
+| Matemático formal | 25 % | Definiciones rigurosas, proposiciones y demostraciones cuando sean pertinentes |
+| Técnico computacional | 15 % | Algoritmos, especificación de entradas y salidas, validación, pruebas |
+
+**Registro impersonal.** Ni tuteo ni primera persona del plural: «se define», «se
+obtiene», «considérese». Los ejercicios se redactan en infinitivo («Calcular»,
+«Implementar»). Sin preguntas retóricas, anécdotas, coloquialismos ni sentencias.
+
+---
+
 ## Plantilla de capítulo
 
-Cada capítulo sigue este orden. Extensión objetivo: 9 a 12 páginas.
+Secuencia pedagógica: definición formal → interpretación conceptual → propiedades y
+notación → representación en Python → aplicación actuarial → desarrollo del
+algoritmo → implementación y resultados → interpretación de resultados →
+validación y errores → ejercicios.
 
-1. **Apertura.** Una pregunta o situación concreta del oficio actuarial que el
-   capítulo resuelve. Nunca empezar con definiciones.
-2. **Puente conceptual.** Por qué el concepto matemático necesita representación
-   computacional.
-3. **Notación.** Símbolos del capítulo, con la identidad o definición central.
-4. **Contenido de programación.** El tema de Python, con ejemplos actuariales
-   desde la primera línea.
-5. **De la fórmula a la función.** Construcción incremental: versión mínima →
-   versión con validación → versión final importada del `.py`.
-6. **Errores frecuentes.** Tres o cuatro errores reales observados en el aula.
-   Al menos uno tomado del material previo en C++.
-7. **Ejercicios.** Cinco: tres de aplicación, uno de reescritura desde C++, uno de
-   detección de errores.
-8. **Cierre.** Tabla concepto de programación ↔ aplicación actuarial, y lista de
-   funciones añadidas a la biblioteca.
+Extensión orientativa: 12 a 14 páginas. Las secciones son:
+
+1. **Introducción** sin título: dos párrafos con el problema y el contenido.
+2. **Fundamentos de…** Definiciones formales, cada una seguida de su interpretación.
+3. **Propiedades y notación.** Tabla de símbolos y proposiciones con demostración.
+4. **Secciones de Python**, una por elemento del lenguaje.
+5. **Aplicación actuarial. Título.** Ejemplo con tabla de datos, programa, salida e
+   interpretación actuarial.
+6. **Desarrollo del algoritmo.** Algoritmo numerado y versión mínima, con su
+   deficiencia.
+7. **Implementación y resultados.** Tabla de especificación, versión con validación
+   y versión final importada del `.py`.
+8. **Validación y errores frecuentes.** Cuatro o cinco errores, con detección y
+   prevención. Al menos uno procedente del material previo en C++.
+9. **Síntesis del capítulo.** Tabla concepto de programación ↔ aplicación actuarial, y
+   funciones incorporadas a la biblioteca.
+10. **Ejercicios.** Cinco: tres de aplicación, uno de reescritura desde C++, uno de
+    detección de errores.
+
+Si el tema lo requiere, la aplicación puede preceder a las secciones de Python (como en
+el capítulo 2) o haber dos aplicaciones (como en el 11).
+
+Elementos definidos en `preambulo.tex`, numerados por capítulo: entornos `definicion`,
+`proposicion` (con `proof`), `algoritmo` y `errorfrecuente`; órdenes `\ejemplo{}` y
+`\ejercicio{}`. Sin número: entorno `especificacion` (su última fila es
+`\resultado{tipo}{descripción}`), entorno `nota` («Observación») e `\interpretacion`, con
+argumento opcional: `\interpretacion[de los resultados]`.
 
 **La guía de errores frecuentes no es un apéndice separado.** Vive dentro de cada
 capítulo, junto al concepto que la produce. Al final del libro va un índice
@@ -178,19 +220,16 @@ cruzado de dos páginas que cumple con lo comprometido en el registro.
 
 ## Decisiones de formato
 
-Definidas por el autor y aplicadas desde el capítulo 1. Valen para los trece
-capítulos. No las cambies sin preguntar.
+Definidas por el autor. Valen para los trece capítulos. No las cambies sin preguntar.
 
 - **Clase del documento.** `report`, con partes y capítulos.
-- **Registro del texto.** Cercano al estudiante: se le habla de tú, sin perder
-  rigor matemático. No se sigue el tono formal de `Draft_1.tex`.
-- **Cierre de capítulo.** Tabla resumen (concepto de programación ↔ aplicación
-  actuarial) y lista de funciones añadidas a la biblioteca. No se usa la lista de
-  "Objetivos de aprendizaje".
+- **Registro del texto.** Impersonal, según la identidad editorial.
+- **Presentación.** `capitulos/presentacion.tex` expone la identidad editorial, la
+  organización de los capítulos y las convenciones.
 - **Soluciones.** En un apéndice al final del libro (`capitulos/soluciones.tex`). El
   código de cada una es un programa `ejemplos/capNN/solucion_K.py`.
-- **Cajas didácticas.** `tcolorbox` sobrias, con fondo claro y línea lateral. Solo
-  tres tipos, definidos en `preambulo.tex`: `definicion`, `nota` y `errorfrecuente`.
+- **Cajas didácticas.** `tcolorbox` sobrias, con fondo claro y línea lateral, para
+  `definicion`, `proposicion`, `nota` y `errorfrecuente`.
 - **Tipografía.** Latin Modern con serifas para texto y fórmulas.
 - **Paleta.** Azul y oro de la portada de registro: `1E325A` (azul), `34568B`
   (azul medio), `BD9423` (oro) y `F5F5F5` (fondo).

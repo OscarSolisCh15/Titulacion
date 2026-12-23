@@ -6,7 +6,7 @@
 \usepackage{microtype}
 \DisableLigatures{family=tt*} % evita que >>> se imprima como comillas
 \usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage{textcomp}
 \usepackage{booktabs,tabularx}
 \usepackage{enumitem}
@@ -26,6 +26,7 @@
 \definecolor{fondo}{HTML}{F5F5F5}
 
 \linespread{1.1}
+\emergencystretch=3em % evita renglones que rebasan el margen por el codigo
 \hypersetup{
   pdftitle={Programación en Python para Actuarios},
   pdfauthor={Oscar Roberto Solís Chávez}}
@@ -36,8 +37,12 @@
   {\large\color{oro}\MakeUppercase{\chaptertitlename}\ \thechapter}
   {1ex}{\Huge}[\vspace{1ex}{\color{oro}\titlerule[1.5pt]}]
 \titlespacing*{\chapter}{0pt}{0pt}{5ex}
-\titleformat{\section}{\color{azul}\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\section}{\color{azul}\Large\bfseries\raggedright}{\thesection}{1em}{}
 \titleformat{\subsection}{\color{azulmedio}\large\bfseries}{\thesubsection}{1em}{}
+
+% Evita que un titulo de seccion quede solo al pie de la pagina
+\let\seccionoriginal\section
+\renewcommand{\section}{\par\needspace{10\baselineskip}\seccionoriginal}
 
 % --- Encabezado y pie ---
 \pagestyle{fancy}
@@ -77,6 +82,7 @@
   \lstinputlisting{ejemplos/#1/#2.py}%
   \salida{#1}{#2}}
 \newcommand{\salida}[2]{%
+  \par\needspace{5\baselineskip}%
   \noindent{\small\bfseries\color{azulmedio}Salida}\nopagebreak
   \lstinputlisting[style=salida]{salidas/#1/#2.txt}}
 
@@ -89,9 +95,43 @@
   colback=fondo, borderline west={3pt}{0pt}{#1},
   coltitle=#1, colbacktitle=fondo, fonttitle=\bfseries, title={#2},
   before skip=1.2em, after skip=1.2em}
-\newenvironment{definicion}[1]{\par\needspace{9\baselineskip}\begin{cajabase}{azul}{Definición: #1}}{\end{cajabase}}
-\newenvironment{nota}[1]{\begin{cajabase}{azulmedio}{#1}}{\end{cajabase}}
-\newenvironment{errorfrecuente}[1]{\begin{cajabase}{oro!75!black}{Error frecuente: #1}}{\end{cajabase}}
+\newenvironment{nota}[1]{\begin{cajabase}{azulmedio}{Observación. #1}}{\end{cajabase}}
+
+% --- Enunciados numerados por capitulo: Definicion 2.1, Ejemplo 2.1, ... ---
+\newcommand{\contador}[1]{\newcounter{#1}[chapter]%
+  \expandafter\renewcommand\csname the#1\endcsname{\thechapter.\arabic{#1}}}
+\contador{definicion}
+\contador{proposicion}
+\contador{ejemplo}
+\contador{algoritmo}
+\contador{errorfrecuente}
+\newenvironment{definicion}[1]{\par\needspace{9\baselineskip}\refstepcounter{definicion}%
+  \begin{cajabase}{azul}{Definición \thedefinicion. #1}}{\end{cajabase}}
+\newenvironment{proposicion}[1]{\par\needspace{7\baselineskip}\refstepcounter{proposicion}%
+  \begin{cajabase}{azulmedio}{Proposición \theproposicion. #1}}{\end{cajabase}}
+\newenvironment{errorfrecuente}[1]{\par\needspace{7\baselineskip}\refstepcounter{errorfrecuente}%
+  \begin{cajabase}{oro!75!black}{Error frecuente \theerrorfrecuente. #1}}{\end{cajabase}}
+\newcommand{\ejemplo}[1]{\par\medskip\needspace{7\baselineskip}\refstepcounter{ejemplo}%
+  \noindent\textbf{\color{azul}Ejemplo \theejemplo. #1.}\ }
+\newcommand{\interpretacion}[1][actuarial]{\par\medskip\needspace{3\baselineskip}%
+  \noindent\textbf{\color{azulmedio}Interpretación #1.}\ }
+
+% \begin{algoritmo}{titulo}{entrada}{salida} \item ... \end{algoritmo}
+\newenvironment{algoritmo}[3]{\par\medskip\needspace{12\baselineskip}\refstepcounter{algoritmo}%
+  \noindent{\color{azul}\rule{\linewidth}{0.8pt}}\par\nopagebreak
+  \noindent\textbf{\color{azul}Algoritmo \thealgoritmo. #1}\par\nopagebreak
+  \noindent\textbf{Entrada:} #2\par\nopagebreak
+  \noindent\textbf{Salida:} #3\par\nopagebreak
+  \begin{enumerate}[nosep,leftmargin=2em]}
+  {\end{enumerate}\nopagebreak\noindent{\color{azul}\rule{\linewidth}{0.8pt}}\par\medskip}
+
+% Especificacion tecnica de una funcion. La ultima fila es \resultado{tipo}{descripcion}
+\newenvironment{especificacion}[1]{\par\medskip\needspace{8\baselineskip}%
+  \noindent\textbf{\color{azulmedio}Especificación.} \codigo{#1}\par\nopagebreak\smallskip
+  \noindent\small\tabularx{\linewidth}{@{}ll>{\raggedright\arraybackslash}Xl@{}}
+  \toprule Parámetro & Tipo & Descripción & Restricción \\ \midrule}
+  {\endtabularx\par\medskip}
+\newcommand{\resultado}[2]{\midrule Resultado & #1 & #2 & \\ \bottomrule}
 
 % --- Ejercicios ---
 \newcounter{ejercicio}[chapter]

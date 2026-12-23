@@ -3,34 +3,31 @@
 \label{cap:funciones}
 \input{salidas/cap04/cifras.txt}
 
-Tres personas de la misma oficina calculan cuánto se debe por un préstamo de 100\,000
-pesos a 18 meses, con una tasa efectiva anual del 11\,\%. Cada una lo hace en su propio
-programa, y llegan a la reunión con tres respuestas:
+En los capítulos anteriores se utilizaron funciones para encapsular fórmulas y validar sus argumentos. En este se estudian de manera formal: qué
+recibe una función, qué devuelve, dónde existen sus variables y cómo se combinan varias funciones para construir cálculos más complejos.
 
-\programa{cap04}{apertura}
+El contenido actuarial corresponde a los factores de acumulación y de descuento. Ambos se expresan mediante una sola operación, lo que permite mostrar
+la utilidad de separar un cálculo en funciones pequeñas y reutilizables.
 
-Ana usó la fórmula con $n = 1.5$ años. Bruno dividió la tasa entre 12, como si fuera
-nominal. Carla calculó bien la tasa mensual equivalente, pero la redondeó a cuatro
-decimales antes de elevarla a la potencia. Entre la respuesta más alta y la más baja hay
-\capCuatroRango{} pesos, en un solo préstamo.
+\section{Fundamentos de las funciones}
 
-La correcta es la de Ana, pero el problema de fondo no es quién acertó. Es que una misma
-fórmula vivía en tres lugares. Si hubiera existido una sola función, revisada y probada,
-los tres habrían llegado al mismo número. Aunque estuviera mal, bastaría con corregirla
-una vez.
+\begin{definicion}{Función en programación}
+Una \emph{función} es un bloque de instrucciones con nombre propio que recibe cero o más datos de entrada, realiza una tarea y devuelve un resultado. Los
+nombres que designan los datos de entrada en la definición se denominan \emph{parámetros}; los valores que reciben en cada llamada, \emph{argumentos}.
+\end{definicion}
 
-\section{Por qué una fórmula necesita un nombre}
+El concepto se relaciona con el de función matemática, que asigna a cada elemento del dominio un único valor. Una función de cálculo debe conservar esta
+propiedad: con los mismos argumentos debe producir siempre el mismo resultado, sin depender de ninguna otra información.
 
-En matemáticas nombramos lo que se repite. Nadie escribe la serie
-$1 + (1+i) + \cdots + (1+i)^{n-1}$ cada vez que aparece: escribimos $s_{\angl{n}}$ y
-seguimos adelante. El símbolo ahorra espacio y, sobre todo, permite pensar en un nivel
-más alto, sin cargar con los detalles.
+\begin{definicion}{Modularidad}
+La \emph{modularidad} es el principio de diseño según el cual un programa se divide en unidades independientes, cada una con una tarea específica, que se
+comunican únicamente a través de sus parámetros y resultados.
+\end{definicion}
 
-Una función de Python hace lo mismo con el código. Llevamos tres capítulos usándolas casi
-por imitación. Ahora veremos con cuidado qué reciben, qué devuelven y qué pasa dentro de
-ellas.
+La modularidad cumple en programación una función semejante a la de la notación en matemáticas. El símbolo $s_{\angl{n}}$ sustituye a una suma de $n$ términos y
+permite utilizarla sin repetir su desarrollo. De la misma forma, el nombre de una función sustituye a las instrucciones que la componen.
 
-\section{Notación}
+\section{Factores de acumulación y de descuento}
 
 \begin{center}
 \begin{tabular}{@{}lll@{}}
@@ -46,229 +43,273 @@ $d$ & \codigo{d} & Tasa de descuento efectiva, $d = 1 - v$ \\
 \end{tabular}
 \end{center}
 
-\begin{definicion}{acumular y descontar}
-El \emph{factor de acumulación} $(1+i)^n$ lleva un monto $n$ periodos hacia adelante. El
-\emph{factor de descuento} $v^n$ lo trae $n$ periodos hacia atrás. Son recíprocos:
-\begin{equation}
-  (1+i)^n \cdot v^n = 1, \qquad v^n = (1-d)^n.
-  \label{eq:factores}
-\end{equation}
+\begin{definicion}{Factores de acumulación y de descuento}
+\label{def:factores}
+Sean $i > -1$ y $n \geq 0$. El \emph{factor de acumulación} $(1+i)^n$ transforma el valor de un monto en su equivalente $n$ periodos después. El \emph{factor
+de descuento} $v^n$ lo transforma en su equivalente $n$ periodos antes.
 \end{definicion}
 
-En matemáticas, una función asigna a cada elemento del dominio un único valor. Es una
-buena guía para programar: con los mismos datos, una función de cálculo debe dar siempre
-el mismo resultado, sin depender de nada más.
+\begin{proposicion}{Propiedades de los factores}
+\label{prop:factores}
+Para $i > -1$ y $n, k \geq 0$ se cumple
+\begin{equation}
+  (1+i)^n \, v^n = 1, \qquad v^n = (1-d)^n, \qquad (1+i)^{n+k} = (1+i)^n (1+i)^k.
+  \label{eq:factores}
+\end{equation}
+\end{proposicion}
 
-\section{Anatomía de una función}
+\begin{proof}
+La primera igualdad se obtiene de $v = 1/(1+i)$; la segunda, de $v = 1 - d$; la tercera es la ley de los exponentes para la base positiva $1+i$.
+\end{proof}
+
+La primera igualdad establece que acumular y descontar son operaciones inversas. La tercera indica que, con interés compuesto, el resultado no cambia si la
+operación se interrumpe y se reinvierte el monto acumulado. El interés simple no tiene esta propiedad.
+
+\begin{proposicion}{Comparación entre interés simple y compuesto}
+\label{prop:simple}
+Sea $i > 0$. Entonces $(1+i)^n < 1 + in$ si $0 < n < 1$, $(1+i)^n = 1 + in$ si $n = 0$ o $n = 1$, y $(1+i)^n > 1 + in$ si $n > 1$.
+\end{proposicion}
+
+\begin{proof}
+Sea $f(n) = (1+i)^n - 1 - in$. Se tiene $f(0) = f(1) = 0$ y $f''(n) = (1+i)^n \left[\ln(1+i)\right]^2 > 0$, por lo que $f$ es estrictamente convexa. Una función
+estrictamente convexa con ceros en 0 y 1 es negativa entre ellos y positiva para $n > 1$.
+\end{proof}
+
+\section{Definición y llamada de funciones}
+
+\ejemplo{Anatomía de una función}
+La siguiente función calcula el monto de un capital a interés compuesto.
 
 \programa{cap04}{anatomia}
 
-Hay dos momentos distintos. Al \textbf{definir} la función con \codigo{def}, Python toma
-nota de las instrucciones, pero no calcula nada. Al \textbf{llamarla}, con su nombre y
-unos paréntesis, las ejecuta.
+Se distinguen dos momentos. Al \textbf{definir} la función con \codigo{def}, Python registra las instrucciones sin ejecutarlas. Al \textbf{llamarla}, las ejecuta
+con los argumentos indicados.
 
 \begin{itemize}
-  \item \codigo{C}, \codigo{i} y \codigo{n} son los \textbf{parámetros}: los nombres que
-        la función usa por dentro.
-  \item \codigo{100000}, \codigo{0.11} y \codigo{1.5} son los \textbf{argumentos}: los
-        valores de esta llamada.
-  \item \codigo{return} entrega el resultado y termina la función. El programa puede
-        guardarlo, imprimirlo o usarlo en otra cuenta.
+  \item \codigo{C}, \codigo{i} y \codigo{n} son los parámetros.
+  \item \codigo{100000}, \codigo{0.11} y \codigo{1.5} son los argumentos de la llamada.
+  \item \codigo{return} devuelve el resultado y termina la función. El valor devuelto puede almacenarse, imprimirse o utilizarse en otra expresión.
 \end{itemize}
 
 \subsection{Argumentos por posición y por nombre}
 
-Si solo escribes los valores, Python los asigna en orden. También puedes indicar a qué
-parámetro corresponde cada uno, y entonces el orden deja de importar:
+Los argumentos pueden asignarse según su posición o mediante el nombre del parámetro. En el segundo caso, el orden es indiferente:
 
 \programa{cap04}{argumentos}
 
-La primera forma es más corta; la segunda se explica sola. Una tasa y un plazo son dos
-números sueltos, fáciles de confundir. Escribir \codigo{i=0.10, n=3} cuesta unos
-caracteres y evita un error que veremos más adelante.
+La asignación por nombre documenta la llamada y evita confundir cantidades del mismo tipo, como una tasa y un plazo.
 
 \subsection{Valores por omisión}
 
-Un parámetro puede traer un valor de fábrica, que se usa si quien llama no dice otra cosa.
-En México, muchas tasas nominales se anuncian con capitalización mensual, así que
-\codigo{m=12} es un buen candidato:
+Un parámetro puede tener un valor predeterminado, que se utiliza cuando la llamada no lo especifica. En el siguiente ejemplo se supone capitalización mensual:
 
 \programa{cap04}{opcional}
 
-Los parámetros con valor por omisión van al final. Úsalos con prudencia: un supuesto
-escondido sigue siendo un supuesto. Si elegir mal el valor cambia el resultado de forma
-importante, es mejor obligar a escribirlo.
+Los parámetros con valor por omisión se escriben al final. Su uso requiere cautela, pues constituyen supuestos que no son visibles en la llamada. Si una elección
+incorrecta modifica el resultado de manera importante, es preferible exigir que el valor se escriba.
 
-\subsection{Devolver más de un valor}
+\subsection{Devolución de varios valores}
 
-A veces interesa el monto y también cuánto de él son intereses. \codigo{return} puede
-entregar los dos, separados por una coma, y quien llama los recibe en dos variables:
+Una función puede devolver varios resultados separados por comas, que se reciben en otras tantas variables:
 
 \programa{cap04}{dos_valores}
 
-\section{Lo que pasa adentro se queda adentro}
+\section{Alcance de las variables}
 
-Las variables creadas en una función son \textbf{locales}: existen mientras se ejecuta y
-desaparecen al terminar. Intentar usarlas desde fuera produce un error:
+\begin{definicion}{Variable local}
+Una variable es \emph{local} a una función si se crea dentro de ella. Existe solo durante la ejecución de la función y no es accesible desde el exterior.
+\end{definicion}
+
+El intento de utilizar una variable local fuera de su función produce un error:
 
 \programa{cap04}{error_local}
 
-La función calculó el monto y lo devolvió, pero nadie lo guardó. La variable
-\codigo{monto} de adentro ya no existe. Había que escribir
-\codigo{monto = interes_compuesto(1000, 0.10, 2)}.
+La función calculó y devolvió el monto, pero el programa no lo almacenó. La instrucción correcta es \codigo{monto = interes_compuesto(1000, 0.10, 2)}.
 
-Tampoco se altera lo de afuera. Esta función cambia el valor de su parámetro \codigo{C}, y
-la variable \codigo{C} del programa ni se entera:
+De manera recíproca, asignar un nuevo valor a un parámetro no modifica la variable externa del mismo nombre:
 
 \programa{cap04}{alcance}
 
-Son dos variables distintas que se llaman igual. Gracias a esto puedes usar \codigo{i} en
-veinte funciones sin que se estorben, del mismo modo que la $x$ de un teorema no tiene
-que ver con la del siguiente.
+Se trata de dos variables distintas que comparten nombre. Gracias a ello, el símbolo $i$ puede utilizarse en numerosas funciones sin interferencias, del mismo
+modo que la variable $x$ de un teorema es independiente de la $x$ del siguiente.
 
-\section{De la fórmula a la función}
+\section{Funciones como argumentos}
 
-\subsection{Versión mínima}
+En Python, una función es también un valor y puede entregarse como argumento a otra función. Esta posibilidad permite escribir procedimientos generales, en los que
+una parte del cálculo se especifica en cada llamada.
 
-En el capítulo~\ref{cap:ciclos} construimos \codigo{capital_final}, que recorre los
-periodos uno por uno. Ahora escribimos la fórmula cerrada, que además acepta plazos
-fraccionarios:
+\ejemplo{Comparación de regímenes de interés}
+La función \codigo{tabla} calcula montos para distintos plazos con el régimen que recibe en el parámetro \codigo{regimen}:
+
+\programa{cap04}{regimenes}
+
+En la llamada \codigo{tabla(interes_simple)} no se escriben paréntesis después de \codigo{interes_simple}, ya que se entrega la función y no su resultado.
+
+\interpretacion
+Los resultados concuerdan con la proposición~\ref{prop:simple}. En plazos menores de un año, el interés simple genera un monto mayor; en un año, ambos regímenes
+coinciden, y a partir de ese momento el compuesto es superior. En el capítulo~\ref{cap:algoritmos} se utilizará la misma técnica para aplicar un método numérico a
+flujos distintos.
+
+\section{Aplicación actuarial. Monto de un préstamo a plazo fraccionario}
+
+\ejemplo{Tres implementaciones de un mismo cálculo}
+Se requiere determinar el monto que se adeuda por un préstamo de \$100\,000 a 18 meses, con tasa efectiva anual de 11\,\%. El cálculo se realiza de tres formas:
+
+\begin{enumerate}
+  \item con la tasa anual y el plazo $n = 1.5$ años;
+  \item con la tasa $0.11/12$ y el plazo de 18 meses;
+  \item con la tasa mensual equivalente, redondeada a cuatro decimales, y el plazo de 18 meses.
+\end{enumerate}
+
+\programa{cap04}{apertura}
+
+\interpretacion
+Solo el primer resultado es correcto. El segundo trata la tasa efectiva como si fuera nominal. El tercero parte de la tasa equivalente correcta, pero el redondeo
+intermedio se amplifica al elevarla a la potencia 18. La diferencia entre el mayor y el menor de los montos es de \$\capCuatroRango{} en una sola operación.
+
+Cuando una fórmula se escribe por separado en distintos programas, este tipo de discrepancias es difícil de controlar. Si el cálculo reside en una sola función,
+documentada y probada, el criterio es uniforme y cualquier corrección se realiza en un solo lugar.
+
+\section{Desarrollo del algoritmo}
+
+\begin{algoritmo}{Monto con interés compuesto}{capital $C$, tasa $i$, plazo $n$.}{monto $C(1+i)^n$.}
+  \item Verificar que $i > -1$ y $n \geq 0$.
+  \item Calcular el factor de acumulación $(1+i)^n$.
+  \item Devolver el producto del capital por el factor.
+\end{algoritmo}
+
+En el capítulo~\ref{cap:ciclos} se construyó \codigo{capital_final}, que recorre los periodos uno a uno. La expresión cerrada admite además plazos fraccionarios. Su
+versión sin validación es la siguiente:
 
 \programa{cap04}{version_minima}
 
-El primer resultado es medio año al 10\,\%. El segundo tiene una sorpresa: con una tasa de
-$-150$\,\%, la función calculó la raíz cuadrada de un número negativo y devolvió un
-\textbf{número complejo}. La \codigo{j} es la unidad imaginaria. Para Python la operación
-es legítima; para una deuda no significa nada.
-
-\needspace{10\baselineskip}
-\subsection{Versión con validación}
-
-La tasa debe ser mayor que $-1$, porque nadie puede perder más del total, y el plazo no
-puede ser negativo:
+El primer resultado corresponde a medio año con tasa de 10\,\%. En la segunda llamada la tasa es de $-150$\,\%; Python calcula la raíz cuadrada de un número
+negativo y devuelve un \textbf{número complejo}, donde \codigo{j} denota la unidad imaginaria. La operación es válida en Python, pero no representa un monto. La
+validación del paso 1 elimina este caso:
 
 \programa{cap04}{error_validacion}
 
-\subsection{Versión final: una tarea por función}
+\section{Implementación y resultados}
 
-También vamos a necesitar el valor presente, que usa el mismo factor y las mismas
-validaciones. Podríamos copiarlas, pero ya vimos a dónde lleva eso. Mejor separamos la
-parte común en su propia función:
+El cálculo del valor presente requiere el mismo factor y las mismas validaciones. En lugar de repetirlas, se construye una función para la parte común.
+
+\begin{especificacion}{factor_acumulacion(i, n)}
+\codigo{i} & \codigo{float} & Tasa efectiva por periodo & $i > -1$ \\
+\codigo{n} & \codigo{float} & Plazo, entero o fraccionario & $n \geq 0$ \\
+\resultado{\codigo{float}}{Factor de acumulación $(1+i)^n$}
+\end{especificacion}
 
 \lstinputlisting[firstline=70,lastline=86]{actuaria_tools/acumulacion.py}
 
-Con esa pieza, las otras dos se escriben en una línea:
+A partir de ella, cada una de las funciones restantes requiere una sola instrucción:
 
 \lstinputlisting[firstline=89,lastline=99]{actuaria_tools/acumulacion.py}
 
 \lstinputlisting[firstline=102,lastline=108]{actuaria_tools/acumulacion.py}
 
-Esto es la \textbf{modularidad}: funciones pequeñas que hacen una sola cosa y se apoyan
-unas en otras. Ninguna de las dos últimas valida nada y, sin embargo, ambas están
-protegidas, porque los datos pasan por \codigo{factor_acumulacion}. Si mañana cambia una
-regla, se corrige en un solo lugar.
+Las dos últimas no contienen validaciones propias. Sin embargo, ambas están protegidas, ya que sus datos se verifican en \codigo{factor_acumulacion}. Esta es la
+aplicación directa del principio de modularidad.
 
-La documentación aclara que \codigo{interes_compuesto} devuelve el monto completo y no
-solo los intereses. El nombre podría sugerir lo contrario, y cuando un nombre es ambiguo,
-la documentación tiene que resolver la duda.
+La documentación precisa que \codigo{interes_compuesto} devuelve el monto y no solo los intereses. Cuando el nombre de una función admite más de una lectura, la
+documentación debe resolver la ambigüedad.
 
-\begin{nota}{¿Cuál uso: \texttt{capital\_final} o \texttt{interes\_compuesto}?}
-Con plazos enteros y tasa constante dan lo mismo, salvo redondeo. Para una cuenta directa,
-usa \codigo{interes_compuesto}: es más rápida y admite plazos como 1.5. El ciclo de
-\codigo{capital_final} es el punto de partida cuando algo cambia en el camino, como la tasa
-o los depósitos.
-\end{nota}
-
-Tener dos caminos permite comprobar uno con otro. Y como acumular y descontar son
-operaciones inversas, ir y volver debe dejarnos donde empezamos:
+\ejemplo{Verificación cruzada}
+Se comparan el ciclo del capítulo~\ref{cap:ciclos} y la expresión cerrada, y se descuenta el monto obtenido.
 
 \programa{cap04}{ciclo_formula}
 
-\subsection{Funciones que reciben funciones}
+\interpretacion[de los resultados]
+La primera línea confirma que el ciclo y la expresión cerrada coinciden, salvo redondeo. La segunda verifica la igualdad $(1+i)^n v^n = 1$: al descontar el monto
+acumulado se recupera el capital inicial.
 
-En Python, una función también es un valor: se puede entregar a otra como argumento. Aquí
-\codigo{tabla} imprime montos para varios plazos y no sabe con qué régimen se calculan. Lo
-recibe en el parámetro \codigo{regimen}:
-
-\programa{cap04}{regimenes}
-
-Al escribir \codigo{tabla(interes_simple)} no van paréntesis después de
-\codigo{interes_simple}: entregamos la función, no su resultado.
-
-La tabla muestra algo que suele sorprender. Con plazos \emph{menores} de un año, el
-interés simple cobra más que el compuesto. En un año coinciden, y a partir de ahí el
-compuesto se despega. En términos matemáticos, para $i > 0$ se cumple
-$(1+i)^n < 1 + in$ cuando $0 < n < 1$, y la desigualdad se invierte cuando $n > 1$.
-
-Esta técnica volverá en el capítulo~11, donde un mismo método numérico servirá para
-encontrar la tasa interna de retorno de flujos muy distintos.
+\begin{nota}{Elección entre \texttt{capital\_final} e \texttt{interes\_compuesto}}
+Con tasa constante y plazo entero, ambas funciones producen el mismo resultado. La segunda es preferible en un cálculo directo, por ser más rápida y admitir plazos
+fraccionarios. El ciclo de la primera es el punto de partida cuando la tasa o los pagos varían.
+\end{nota}
 
 \needspace{20\baselineskip}
-\section{Errores frecuentes}
+\section{Validación y errores frecuentes}
 
-\begin{errorfrecuente}{imprimir en lugar de devolver}
+Los errores de esta sección comparten un origen: la comunicación entre la función y el resto del programa. La información debe entrar por los parámetros y salir
+mediante \codigo{return}.
+
+\begin{errorfrecuente}{Impresión del resultado en lugar de su devolución}
 \programa{cap04}{error_print}
-Los dos montos aparecen en la pantalla y parece que todo va bien, hasta que intentamos
-sumarlos. \codigo{print} muestra un valor, pero no lo entrega. Una función sin
-\codigo{return} devuelve \codigo{None}, y dos \codigo{None} no se pueden sumar.
-\textbf{Cómo evitarlo:} las funciones de cálculo devuelven; imprimir le toca al programa
-que las llama.
+\codigo{print} muestra un valor, pero no lo entrega al programa. Una función sin \codigo{return} devuelve \codigo{None}, y dos valores \codigo{None} no pueden
+sumarse. \textbf{Prevención:} las funciones de cálculo devuelven su resultado; la impresión corresponde al programa que las llama.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{argumentos en otro orden}
+\begin{errorfrecuente}{Argumentos en orden incorrecto}
 \programa{cap04}{error_orden}
-En la primera llamada, la tasa es 3 y el plazo 0.10. Ambos son válidos, así que ninguna
-validación protesta, y el resultado hasta parece razonable. \textbf{Cómo evitarlo:} si dos
-argumentos se pueden confundir, escríbelos por nombre.
+En la primera llamada la tasa es 3 y el plazo, 0.10. Ambos valores son admisibles, por lo que la validación no los rechaza, y el resultado parece razonable.
+\textbf{Prevención:} escribir por nombre los argumentos que puedan confundirse.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{plazos que pierden sus decimales (herencia de C++)}
-El programa \codigo{InteresCompuesto.cpp} del material previo de este curso declara
-\codigo{int periodos}. Si lo llamas con un plazo de 1.5, C++ lo convierte en 1 y no detiene
-el programa. En Python eso no ocurre solo, pero sí al traducir el tipo como si fuera
-obligatorio:
+\begin{errorfrecuente}{Pérdida de la parte decimal del plazo (procedente de C++)}
+El programa \codigo{InteresCompuesto.cpp} del material previo de este curso declara \codigo{int periodos}. Si recibe un plazo de 1.5, C++ lo convierte en 1 sin
+interrumpir la ejecución. En Python ocurre lo mismo cuando se traduce el tipo de manera literal:
 \programa{cap04}{error_entero}
-\textbf{Cómo evitarlo:} no conviertas un dato a entero sin preguntarte antes qué
-significa la parte que se pierde. Aquí eran seis meses de intereses.
+\textbf{Prevención:} no convertir un dato a entero sin analizar el significado de la parte que se descarta. En este caso representa seis meses de intereses.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{depender de una variable de afuera}
+\begin{errorfrecuente}{Dependencia de una variable externa}
 \programa{cap04}{error_global}
-Dos llamadas idénticas dan resultados distintos, porque la función toma \codigo{i} del
-programa y alguien la cambió entre una y otra. Una función sí puede \emph{leer} variables
-externas, y por eso Python no avisa. \textbf{Cómo evitarlo:} todo lo que influye en el
-resultado debe entrar como parámetro.
+Dos llamadas idénticas producen resultados distintos, ya que la función toma \codigo{i} del programa y su valor cambió entre ambas. Python permite leer variables
+externas y no advierte del problema. \textbf{Prevención:} incluir como parámetro toda cantidad que influya en el resultado.
 \end{errorfrecuente}
 
-Los cuatro errores tienen un origen común: la frontera entre la función y el resto del
-programa. Lo que entra debe entrar por los parámetros, y lo que sale, por el
-\codigo{return}.
+\section{Síntesis del capítulo}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Concepto de programación & Aplicación actuarial \\
+\midrule
+\codigo{def} y \codigo{return} & Encapsulamiento de una fórmula de interés \\
+Argumentos por nombre & Distinción entre tasa y plazo \\
+Valores por omisión & Capitalización mensual, recargo nulo \\
+Devolución de varios valores & Separación de monto e intereses \\
+Variables locales & Uso del símbolo $i$ en varias funciones \\
+Composición de funciones & Valor presente a partir del factor de acumulación \\
+Funciones como argumento & Comparación de regímenes de interés \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Funciones incorporadas a \texttt{actuaria\_tools}}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Función en \codigo{acumulacion.py} & Cálculo \\
+\midrule
+\codigo{factor_acumulacion(i, n)} & $(1+i)^n$ \\
+\codigo{interes_compuesto(C, i, n)} & $C(1+i)^n$, con plazo entero o fraccionario \\
+\codigo{valor_presente(monto, i, n)} & Valor presente de un monto futuro \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \section{Ejercicios}
 
-Las soluciones están en el apéndice~\ref{ap:soluciones}.
+Las soluciones se encuentran en el apéndice~\ref{ap:soluciones}.
 
-\ejercicio{Descontar con $d$}
-Escribe \codigo{valor_presente_d(monto, d, n)}, que calcule el valor presente con la tasa
-de descuento efectiva, $\text{monto} \cdot (1-d)^n$. Comprueba con la
-ecuación~\eqref{eq:factores} que coincide con \codigo{valor_presente} para un monto de
-20\,000 pesos a 4 años e $i = 0.09$. ¿Qué valores de \codigo{d} debe rechazar?
+\ejercicio{Descuento con la tasa $d$}
+Implementar \codigo{valor_presente_d(monto, d, n)}, que calcule el valor presente mediante la tasa de descuento efectiva, $\text{monto} \cdot (1-d)^n$. Verificar
+con la proposición~\ref{prop:factores} que coincide con \codigo{valor_presente} para un monto de \$20\,000 a 4 años e $i = 0.09$. Determinar los valores de \codigo{d}
+que la función debe rechazar.
 
-\ejercicio{Un factor con opción}
-Escribe \codigo{factor_pagos(i, n, anticipados=False)}, que devuelva $s_{\angl{n}}$ con la
-fórmula cerrada y, si \codigo{anticipados} es verdadero, $\ddot{s}_{\angl{n}}$. Cuida el
-caso $i = 0$. Compara tus resultados con los del ahorro del capítulo~\ref{cap:ciclos}:
-$R = 2\,000$, $i = 0.0075$, $n = 120$.
+\ejercicio{Factor de pagos con opción}
+Implementar \codigo{factor_pagos(i, n, anticipados=False)}, que devuelva $s_{\angl{n}}$ mediante su expresión cerrada y, si \codigo{anticipados} es verdadero,
+$\ddot{s}_{\angl{n}}$. Considerar el caso $i = 0$. Comparar los resultados con los del capítulo~\ref{cap:ciclos}: $R = 2\,000$, $i = 0.0075$, $n = 120$.
 
 \ejercicio{Régimen mixto}
-Algunos contratos aplican interés compuesto a los periodos completos e interés simple a la
-fracción que sobra. Si $n = k + f$, con $k$ entero y $0 \le f < 1$, el monto es
-$C(1+i)^k(1+if)$. Escribe \codigo{interes_mixto(C, i, n)} apoyándote en
-\codigo{interes_compuesto} y compáralos para $C = 10\,000$, $i = 0.12$ y
-$n = 2$, $2.5$ y $3$. ¿A quién le conviene el régimen mixto?
+Algunos contratos aplican interés compuesto a los periodos completos e interés simple a la fracción restante. Si $n = k + f$, con $k$ entero y $0 \leq f < 1$, el monto
+es $C(1+i)^k(1+if)$. Implementar \codigo{interes_mixto(C, i, n)} a partir de \codigo{interes_compuesto} y comparar ambos regímenes para $C = 10\,000$, $i = 0.12$ y
+$n = 2$, $2.5$ y $3$. Con base en la proposición~\ref{prop:simple}, determinar a qué parte del contrato favorece el régimen mixto.
 
 \ejercicio{Reescritura desde C++}
-Este es el núcleo de \codigo{PrimaPura.cpp}:
+La siguiente función pertenece a \codigo{PrimaPura.cpp}:
 
 \begin{lstlisting}[language=C++]
 double primaPura(double frecuencia, double severidadMedia) {
@@ -276,56 +317,11 @@ double primaPura(double frecuencia, double severidadMedia) {
 }
 \end{lstlisting}
 
-Escribe en Python \codigo{prima(frecuencia, severidad_media, theta=0)}, donde
-$\theta$ es un recargo relativo de seguridad: la prima pura se multiplica por
-$1 + \theta$. Agrega validaciones y doctests. ¿Por qué 0 es un buen valor por omisión
-para $\theta$?
+Implementar en Python \codigo{prima(frecuencia, severidad_media, theta=0)}, donde $\theta$ es un recargo relativo de seguridad: la prima pura se multiplica por
+$1 + \theta$. Incluir validaciones y doctests. Justificar el valor por omisión de $\theta$.
 
 \ejercicio{Detección de errores}
-El siguiente programa contiene \textbf{tres} errores. Python solo se queja al final, y por
-uno de ellos.
+El siguiente programa contiene \textbf{tres} errores. Python informa solo de uno, al final de la ejecución. Identificarlos y corregirlos. Explicar
+qué característica de los dos números impresos permite sospechar del cálculo antes de leer el mensaje.
 
 \programa{cap04}{error_ejercicio5}
-
-Encuéntralos y corrígelos. ¿Qué te hace sospechar de los dos números impresos, antes de
-leer el mensaje?
-
-\section{Cierre}
-
-Una función convierte una fórmula en una herramienta: tiene nombre, condiciones de uso y
-pruebas. Tres personas pueden discutir qué fórmula corresponde a un préstamo, pero ya no
-tendrían por qué discutir cuánto da.
-
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
-\toprule
-Concepto de programación & Aplicación actuarial \\
-\midrule
-\codigo{def} y \codigo{return} & Encapsular una fórmula de interés \\
-Argumentos por nombre & No confundir tasa con plazo \\
-Valores por omisión & Capitalización mensual, recargo nulo \\
-Devolver varios valores & Separar monto e intereses \\
-Variables locales & Usar $i$ en muchas funciones sin conflictos \\
-Composición de funciones & Valor presente a partir del factor de acumulación \\
-Funciones como argumento & Comparar regímenes de interés \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-\subsection*{Funciones añadidas a \texttt{actuaria\_tools}}
-
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Función en \codigo{acumulacion.py} & Qué calcula \\
-\midrule
-\codigo{factor_acumulacion(i, n)} & $(1+i)^n$ \\
-\codigo{interes_compuesto(C, i, n)} & $C(1+i)^n$, con plazo entero o fraccionario \\
-\codigo{valor_presente(monto, i, n)} & Valor hoy de un monto futuro \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Nuestras funciones trabajan con una póliza o un préstamo a la vez. Una aseguradora tiene
-miles. En el siguiente capítulo veremos cómo guardar una cartera completa con listas y
-diccionarios.

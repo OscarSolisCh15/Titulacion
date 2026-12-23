@@ -2,8 +2,7 @@
 \chapter{Soluciones de los ejercicios}
 \label{ap:soluciones}
 
-Cada solución es \emph{una} respuesta posible. Si la tuya es distinta y da los mismos
-resultados, incluidos los casos frontera, también es correcta.
+Se presenta una solución para cada ejercicio. Cualquier otra implementación que produzca los mismos resultados, incluidos los casos frontera, es igualmente válida.
 
 \newcommand{\solucion}[2]{\par\bigskip\needspace{8\baselineskip}%
   \noindent\textbf{\color{azul}#1. #2.}\ }
@@ -11,150 +10,127 @@ resultados, incluidos los casos frontera, también es correcta.
 \needspace{12\baselineskip}
 \section{Capítulo \ref{cap:variables}: Variables, tipos y operadores}
 
-\solucion{1.1}{Tres ofertas}
+\solucion{1.1}{Comparación de tres créditos}
 Se convierten las dos tasas nominales; la tercera ya es efectiva.
 \programa{cap01}{solucion_1}
-De la más barata a la más cara: 26\,\% efectiva, 23.5\,\% mensual y 24\,\% trimestral.
-El orden de los números anunciados no sirve para decidir.
+En orden creciente de costo: 26\,\% efectiva, 23.5\,\% convertible mensualmente y 24\,\% convertible trimestralmente. El orden de las tasas anunciadas no coincide con el de las tasas efectivas.
 
-\solucion{1.2}{Comprobar identidades}
+\solucion{1.2}{Verificación de identidades}
 \programa{cap01}{solucion_2}
-Con \codigo{==} la prueba podría fallar aunque la identidad sea cierta, porque cada lado
-se obtiene con operaciones distintas y puede redondearse de manera distinta en el último
-dígito.
+Cada lado de la igualdad se obtiene mediante operaciones distintas y puede redondearse de manera diferente en el último dígito. Por ello, la comparación con \codigo{==} podría resultar falsa aunque la
+identidad sea verdadera.
 
-\solucion{1.3}{De mensual a trimestral}
-El resultado debe ser \emph{mayor} que 10.8\,\%. Al capitalizar menos veces al año, la
-tasa anunciada tiene que ser más alta para producir la misma tasa efectiva.
+\solucion{1.3}{Conversión entre tasas nominales}
+El resultado debe ser mayor que 10.8\,\%. Por la proposición~\ref{prop:frecuencia}, con menos capitalizaciones al año se requiere una tasa nominal más alta para obtener la misma tasa efectiva.
 \programa{cap01}{solucion_3}
 
 \solucion{1.4}{Reescritura desde C++}
 \programa{cap01}{solucion_4}
-En C++, declarar \codigo{int periodos} obliga a que el plazo sea entero, y 1.5 se
-truncaría a 1. Python no fija el tipo del parámetro, así que la misma función acepta un
-plazo de año y medio, que en interés simple tiene sentido.
+En C++, la declaración \codigo{int periodos} restringe el plazo a valores enteros, y 1.5 se truncaría a 1. Python no fija el tipo del parámetro, por lo que la misma función admite un plazo de año y medio,
+que en interés simple tiene significado.
 
 \solucion{1.5}{Detección de errores}
 \begin{enumerate}
-  \item \codigo{i = 12} es una tasa de 1200\,\%; debe ser \codigo{0.12}.
+  \item \codigo{i = 12} representa una tasa de 1200\,\%; debe ser \codigo{0.12}.
   \item \codigo{30 // 12} descarta seis meses; debe ser \codigo{30 / 12}.
-  \item \codigo{1 / 1 + i} suma $i$ en lugar de dividir entre $1+i$; faltan paréntesis.
+  \item \codigo{1 / 1 + i} suma $i$ en lugar de dividir entre $1+i$; se requieren paréntesis.
   \item \codigo{v ^ n} no es una potencia; debe ser \codigo{v ** n}.
 \end{enumerate}
 \programa{cap01}{solucion_5}
-Python solo detecta el último, porque es el único que pide una operación inexistente
-entre esos tipos. Los otros tres son cuentas válidas que responden otra pregunta.
+Python detecta solo el último, porque es el único que solicita una operación no definida entre esos tipos. Los otros tres son cálculos válidos que no corresponden a la fórmula.
 
 \needspace{12\baselineskip}
 \section{Capítulo \ref{cap:condicionales}: Estructuras condicionales}
 
 \solucion{2.1}{Coaseguro}
 \programa{cap02}{solucion_1}
-La función nueva solo valida $\alpha$. Los demás requisitos ya los revisa
-\codigo{pago_siniestro}.
+La función valida únicamente $\alpha$. Los demás argumentos se verifican en \codigo{pago_siniestro}.
 
 \solucion{2.2}{Deducible de franquicia}
-La primera columna es la franquicia y la segunda, el deducible ordinario:
+La primera columna corresponde a la franquicia y la segunda, al deducible ordinario.
 \programa{cap02}{solucion_2}
-Un peso más de daño cambia el pago de nada a todo. Quien tiene una pérdida apenas menor
-que $d$ tiene un incentivo para exagerarla. Con el deducible ordinario ese salto no
-existe.
+La función de pago con franquicia es discontinua en $X = d$: un incremento de un peso en la pérdida modifica el pago de cero al monto completo. Un asegurado con una pérdida ligeramente menor que $d$ tiene, por
+tanto, un incentivo para sobrestimarla. Con el deducible ordinario, la función es continua y dicho incentivo no existe.
 
 \solucion{2.3}{Álgebra de indicadoras}
 \programa{cap02}{solucion_3}
-Cuando ocurren los dos eventos, la suma $I_A + I_B$ vale 2. Al restar el producto, que en
-ese caso vale 1, el resultado vuelve a ser 1. Es el principio de inclusión y exclusión.
+Cuando ocurren ambos eventos, la suma $I_A + I_B$ es igual a 2. La resta del producto, que en ese caso es 1, corrige el doble conteo. Se trata del principio de inclusión y exclusión.
 
 \solucion{2.4}{Reescritura desde C++}
 \programa{cap02}{solucion_4}
-Con 5 responde «Tasa alta» sin protestar, igual que el programa original. Es una tasa de
-500\,\%: posible, pero casi seguro un error de captura. Rechazar tasas mayores que cierto
-límite sería razonable, siempre que el límite quede documentado, porque es una decisión
-tuya y no una regla matemática.
+Con el valor 5 la función responde «Tasa alta», igual que el programa original. Corresponde a una tasa de 500\,\%, admisible en principio, aunque probablemente originada por un error de captura. Es razonable
+rechazar tasas mayores que cierto límite, siempre que este se documente, ya que constituye un criterio del diseño y no una restricción matemática.
 
 \solucion{2.5}{Detección de errores}
 \begin{enumerate}
-  \item \codigo{or "asalto"} siempre es verdadero; hay que repetir la comparación con
-        \codigo{causa}.
-  \item Faltan paréntesis alrededor del \codigo{or}. Sin ellos, un asalto se pagaría
-        aunque la póliza no estuviera vigente.
-  \item El orden de las condiciones impide que se aplique el tope.
-  \item El pago máximo es \codigo{u - d}, no \codigo{u}.
+  \item La expresión \codigo{or "asalto"} siempre es verdadera; debe repetirse la comparación con \codigo{causa}.
+  \item Se requieren paréntesis alrededor del \codigo{or}. Sin ellos, un asalto se pagaría aunque la póliza no estuviera vigente.
+  \item El orden de las condiciones impide aplicar el límite de cobertura.
+  \item El pago máximo es \codigo{u - d} y no \codigo{u}.
 \end{enumerate}
-Además, si $X \le d$ el programa original no asigna ningún valor a \codigo{pago}. Con
-tres ramas completas, el problema desaparece.
+Además, si $X \leq d$, el programa original no asigna ningún valor a \codigo{pago}. La estructura con tres regiones completas elimina este problema.
 \programa{cap02}{solucion_5}
 
 \needspace{12\baselineskip}
 \section{Capítulo \ref{cap:ciclos}: Ciclos e iteración}
 
-\solucion{3.1}{Valor presente de pagos}
+\solucion{3.1}{Valor presente de pagos vencidos}
 \programa{cap03}{solucion_1}
-Es la cantidad única que, recibida hoy e invertida a la misma tasa, equivale a los 120
-pagos. Es menor que su suma porque los pagos futuros valen menos que los de hoy.
+Es la cantidad única que, recibida hoy e invertida a la misma tasa, equivale a los 120 pagos. Es menor que la suma de estos porque cada pago futuro se descuenta.
 
-\solucion{3.2}{La regla del 72}
+\solucion{3.2}{Regla del 72}
 \programa{cap03}{solucion_2}
-Hay dos causas. La regla es una aproximación de $\ln 2 / \ln(1+i)$, y el ciclo solo cuenta
-periodos completos, así que siempre redondea hacia arriba. Observa que \codigo{monto} y
-\codigo{n} se reinician dentro del \codigo{for}, pero fuera del \codigo{while}: cada tasa
-empieza desde cero.
+Las diferencias tienen dos causas. La regla es una aproximación de $\ln 2/\ln(1+i)$, y el ciclo calcula el menor entero que satisface la condición, según la proposición~\ref{prop:termino}. Las variables
+\codigo{monto} y \codigo{n} se reinician dentro del ciclo \codigo{for} y fuera del \codigo{while}, ya que cada tasa constituye un cálculo independiente.
 
-\solucion{3.3}{Pagar un crédito}
+\solucion{3.3}{Amortización de un crédito}
 \programa{cap03}{solucion_3}
-Con 300 pesos solo se cubren los intereses del mes. La deuda no baja nunca y el
-\codigo{while} no terminaría, por lo que la función rechaza todo pago menor o igual que
-los intereses del primer mes. Observa que reducir el pago de 500 a 400 alarga mucho el
-plazo.
+Con \$300 se cubren únicamente los intereses del mes. El saldo no disminuye y el ciclo no terminaría, por lo que la función rechaza todo pago menor o igual que los intereses del primer mes. La reducción del
+pago de \$500 a \$400 incrementa el plazo de manera considerable.
 
 \solucion{3.4}{Reescritura desde C++}
 \programa{cap03}{solucion_4}
-El \codigo{for} de Python entrega los valores directamente, sin índices ni un tamaño
-declarado de antemano. Si no hay siniestros, el promedio no está definido; es mejor
-decirlo que dejar que ocurra una división entre cero.
+El ciclo \codigo{for} de Python recorre directamente los valores, sin índices ni un tamaño declarado. Cuando no existen siniestros, el promedio no está definido; es preferible informarlo que permitir una división
+entre cero.
 
 \solucion{3.5}{Detección de errores}
-El resultado debe ser mayor que 12\,000, porque los pagos ganan intereses. Los errores son:
+El resultado debe ser mayor que \$12\,000, ya que los pagos generan intereses. Los errores son los siguientes:
 \begin{enumerate}
-  \item \codigo{range(1, n)} da once vueltas en lugar de doce.
-  \item \codigo{monto = 0} está dentro del ciclo y borra lo acumulado.
-  \item \codigo{monto * i} conserva solo los intereses; el factor es \codigo{(1 + i)}.
+  \item \codigo{range(1, n)} realiza once iteraciones en lugar de doce.
+  \item \codigo{monto = 0} se encuentra dentro del ciclo y elimina lo acumulado.
+  \item \codigo{monto * i} conserva solo los intereses; el factor correcto es \codigo{(1 + i)}.
 \end{enumerate}
 \programa{cap03}{solucion_5}
 
 \needspace{12\baselineskip}
 \section{Capítulo \ref{cap:funciones}: Funciones y modularidad}
 
-\solucion{4.1}{Descontar con $d$}
+\solucion{4.1}{Descuento con la tasa $d$}
 \programa{cap04}{solucion_1}
-Debe rechazar $d \ge 1$. Con $d = 1$ el valor presente sería cero para cualquier monto, y
-con $d > 1$ el factor $1 - d$ sería negativo.
+Deben rechazarse los valores $d \geq 1$. Con $d = 1$, el valor presente sería cero para cualquier monto, y con $d > 1$ el factor $1-d$ sería negativo.
 
-\solucion{4.2}{Un factor con opción}
+\solucion{4.2}{Factor de pagos con opción}
 \programa{cap04}{solucion_2}
-Los dos montos coinciden con los del capítulo~\ref{cap:ciclos}. Con $i = 0$ la fórmula
-divide entre cero, pero el valor correcto es $n$: sin intereses, $n$ pagos de 1 suman $n$.
+Ambos montos coinciden con los del capítulo~\ref{cap:ciclos}. Con $i = 0$ la expresión cerrada no está definida, pero la suma de la definición~\ref{def:sn} es igual a $n$.
 
 \solucion{4.3}{Régimen mixto}
-La primera columna de montos es el régimen mixto y la segunda, el compuesto:
+La primera columna de montos corresponde al régimen mixto y la segunda, al compuesto.
 \programa{cap04}{solucion_3}
-Con plazos enteros coinciden. Con una fracción, el mixto es mayor, porque en plazos menores
-de un periodo el interés simple supera al compuesto. Le conviene a quien presta.
+Con plazos enteros los resultados coinciden. Con una fracción, el régimen mixto es mayor, ya que por la proposición~\ref{prop:simple} el interés simple supera al compuesto en plazos menores de un periodo. Favorece,
+por tanto, al acreedor.
 
 \solucion{4.4}{Reescritura desde C++}
 \programa{cap04}{solucion_4}
-Con $\theta = 0$ la función devuelve la prima pura, igual que el programa original. Quien no
-pide recargo no recibe uno sin saberlo.
+Con $\theta = 0$ la función devuelve la prima pura, como el programa original. El valor por omisión no introduce un recargo que no haya sido solicitado.
 
 \solucion{4.5}{Detección de errores}
 \begin{enumerate}
-  \item El factor de descuento es \codigo{1 / (1 + i)}, no \codigo{1 + i}.
-  \item La función imprime en lugar de devolver. Es el único error que Python detecta.
+  \item El factor de descuento es \codigo{1 / (1 + i)} y no \codigo{1 + i}.
+  \item La función imprime el resultado en lugar de devolverlo. Es el único error que Python detecta.
   \item En las llamadas, la tasa y el plazo están invertidos.
 \end{enumerate}
 \programa{cap04}{solucion_5}
-La señal de alarma es que ambos valores presentes son \emph{mayores} que los pagos. Con una
-tasa positiva, eso es imposible.
+Ambos valores presentes son mayores que los pagos correspondientes, lo que es imposible con una tasa positiva.
 
 \needspace{12\baselineskip}
 \section{Capítulo \ref{cap:listas}: Listas y diccionarios}
@@ -164,121 +140,103 @@ tasa positiva, eso es imposible.
 
 \solucion{5.2}{Primas por deducible}
 \programa{cap05}{solucion_2}
-Es el patrón de conteo del capítulo, pero en lugar de sumar 1 se suma la prima.
+El procedimiento es el de una tabla de frecuencias, en la que se acumula la prima en lugar de sumar 1.
 
-\solucion{5.3}{El peor caso}
+\solucion{5.3}{Obligación máxima}
 \programa{cap05}{solucion_3}
-El mayor pago posible depende de $u - d$, no solo de $u$. Se entrega \codigo{pago_maximo} sin
-paréntesis, igual que en el capítulo~\ref{cap:funciones}.
+El mayor pago posible depende de la diferencia $u - d$ y no solo de $u$. La función \codigo{pago_maximo} se entrega sin paréntesis, como se estudió en el capítulo~\ref{cap:funciones}.
 
 \solucion{5.4}{Reescritura desde C++}
 \programa{cap05}{solucion_4}
-El equivalente de \codigo{push_back} es \codigo{append}. Aquí no hizo falta, porque la lista
-llega completa y \codigo{sum} y \codigo{max} la recorren.
+El método equivalente a \codigo{push_back} es \codigo{append}. En esta implementación no es necesario, ya que la lista se recibe completa y las funciones \codigo{sum} y \codigo{max} la recorren.
 
 \solucion{5.5}{Detección de errores}
-Es imposible que toda la cartera valga menos que la cartera sin una póliza. Los problemas son:
+La prima de toda la cartera no puede ser menor que la de la cartera sin una de sus pólizas. Los errores son los siguientes:
 \begin{enumerate}
-  \item \codigo{vigentes = primas} no copia. Al borrar A-003 de uno, desaparece del otro.
-  \item \codigo{range(1, len(claves))} se salta la primera póliza, que está en la posición 0.
-  \item \codigo{primas.get(claves[k], 0)} oculta que A-003 ya no está. Con corchetes, el
-        programa se habría detenido ahí y el primer error habría quedado a la vista.
+  \item \codigo{vigentes = primas} no crea una copia. Al eliminar A-003 de uno, desaparece también del otro.
+  \item \codigo{range(1, len(claves))} omite la primera póliza, que ocupa la posición 0.
+  \item \codigo{primas.get(claves[k], 0)} oculta la ausencia de A-003. Con corchetes, el programa se habría interrumpido y el primer error sería evidente.
 \end{enumerate}
 \programa{cap05}{solucion_5}
 
 \needspace{12\baselineskip}
 \section{Capítulo \ref{cap:modulos}: Módulos y empaquetado}
 
-\solucion{7.1}{Tu primer módulo}
+\solucion{7.1}{Construcción de un módulo}
 \programa{cap07}{solucion_1}
-Es el mismo resultado del capítulo~\ref{cap:condicionales}. Las probabilidades se comparan con una
-tolerancia, porque la suma de varios \codigo{float} puede no ser exactamente 1.
+El resultado coincide con el del capítulo~\ref{cap:condicionales}. La suma de las probabilidades se compara con una tolerancia, ya que la suma de varios \codigo{float} puede no ser exactamente 1.
 
-\solucion{7.2}{Un reporte con dos módulos}
+\solucion{7.2}{Reporte de siniestralidad con dos módulos}
 \programa{cap07}{solucion_2}
-Al escribir \codigo{cartera.} y \codigo{tasas.} se ve de dónde viene cada función, y queda claro que la
-\codigo{d} de las pólizas es un deducible.
+Los prefijos \codigo{cartera.} y \codigo{tasas.} identifican el origen de cada función y precisan que el símbolo \codigo{d} de las pólizas denota un deducible.
 
 \solucion{7.3}{Inventario de la biblioteca}
 \programa{cap07}{solucion_3}
-\codigo{cartera} también contiene \codigo{pago_siniestro}, pero lo importó de \codigo{riesgo}. La
-comparación con \codigo{__module__} lo descarta.
+El módulo \codigo{cartera} contiene también \codigo{pago_siniestro}, importada de \codigo{riesgo}. La comparación con \codigo{__module__} la excluye.
 
 \solucion{7.4}{Reescritura desde C++}
 \programa{cap07}{solucion_4}
-En C++ habría que separar la función en su propio archivo, declararla en un encabezado \codigo{.h} y
-compilar ambos juntos, porque un programa no puede tener dos funciones \codigo{main}.
+En C++ es necesario separar la función en su propio archivo, declararla en un encabezado \codigo{.h} y compilar ambos en conjunto, ya que un programa no puede contener dos funciones \codigo{main}.
 
 \solucion{7.5}{Detección de errores}
 \begin{enumerate}
-  \item \codigo{from math import *} reemplaza los gastos \codigo{e} por la base de los logaritmos. Es el
-        que cambia el resultado.
-  \item \codigo{tasas = 0.10} tapa el módulo recién importado. No falla porque todavía nadie lo usa.
-  \item Las importaciones están después de una asignación. Si estuvieran al principio, el primer error
-        no habría ocurrido, porque \codigo{e = 300} se habría ejecutado al final.
+  \item \codigo{from math import *} sustituye los gastos \codigo{e} por la base de los logaritmos naturales. Es el que modifica el resultado.
+  \item \codigo{tasas = 0.10} oculta el módulo recién importado. No produce una falla porque el módulo no se utiliza después.
+  \item Las importaciones se realizan después de una asignación. Si estuvieran al principio, el primer error no habría ocurrido, ya que \codigo{e = 300} se ejecutaría al final.
 \end{enumerate}
 \programa{cap07}{solucion_5}
 
 \needspace{12\baselineskip}
 \section{Capítulo \ref{cap:algoritmos}: Algoritmos numéricos}
 
-\solucion{11.1}{El costo de una comisión}
+\solucion{11.1}{Efecto de una comisión}
 \programa{cap11}{solucion_1}
-Una comisión del 3\,\% encarece mucho el crédito, porque se paga completa desde el primer día y el
-crédito dura solo un año.
+La comisión representa 3\,\% del crédito, pero incrementa la tasa efectiva anual en una proporción mayor, porque se paga en su totalidad al inicio y el saldo se amortiza a lo largo del año.
 
-\solucion{11.2}{¿Cuántas tasas puede haber?}
+\solucion{11.2}{Número de tasas internas de retorno}
 \programa{cap11}{solucion_2}
-La función \codigo{zip} forma parejas de elementos vecinos. Con un solo cambio de signo hay a lo más una
-TIR.
+La función \codigo{zip} forma parejas de elementos consecutivos. El primer flujo tiene un cambio de signo y una sola TIR; el segundo tiene dos cambios y dos tasas, el máximo que permite la regla.
 
-\solucion{11.3}{Duración y convexidad}
+\solucion{11.3}{Aproximación con duración y convexidad}
 \programa{cap11}{solucion_3}
-La duración sola exagera la caída. Al agregar la convexidad, la estimación queda muy cerca del valor
-exacto.
+La estimación basada solo en la duración sobrestima la disminución del precio. El término de convexidad la corrige casi por completo.
 
 \solucion{11.4}{Reescritura desde C++}
 \programa{cap11}{solucion_4}
-La ecuación $C(1+i)^n - \text{objetivo} = 0$ se resuelve con el mismo algoritmo que la TIR. Solo cambia la
-función que se le entrega.
+La ecuación $C(1+i)^n - \text{objetivo} = 0$ se resuelve con el mismo algoritmo que la TIR; solo cambia la función que se recibe como argumento.
 
 \solucion{11.5}{Detección de errores}
 \begin{enumerate}
-  \item Las ramas de la bisección están invertidas: si \codigo{a} y \codigo{medio} tienen el mismo signo,
-        la raíz está del otro lado y hay que mover \codigo{a}.
-  \item Multiplicar por 12 da la tasa nominal, no la efectiva.
-  \item \codigo{start=1} descuenta todo un periodo de más. Es el error invisible: equivale a multiplicar
-        el VPN por $v$, que nunca es cero, así que la raíz no se mueve.
+  \item Los bloques de la bisección están invertidos: si la función tiene el mismo signo en \codigo{a} y en \codigo{medio}, la raíz se encuentra en la otra mitad y debe sustituirse \codigo{a}.
+  \item El producto por 12 corresponde a la tasa nominal y no a la efectiva.
+  \item \codigo{start=1} descuenta todos los pagos un periodo adicional. No se manifiesta porque equivale a multiplicar el valor presente neto por $v$, que nunca es cero, de modo que la raíz no cambia.
 \end{enumerate}
 \programa{cap11}{solucion_5}
 
 \needspace{12\baselineskip}
 \section{Capítulo \ref{cap:simulacion}: Simulación estocástica}
 
-\solucion{13.1}{¿Alcanzan las primas?}
+\solucion{13.1}{Suficiencia de la prima}
 \programa{cap13}{solucion_1}
-Cobrar solo la prima de riesgo es perder dinero casi la mitad de los años. Esa es la razón de los recargos de
-seguridad.
+Si se cobra únicamente la prima de riesgo pura, los siniestros exceden las primas en casi la mitad de los años. Este resultado justifica el uso de recargos de seguridad.
 
-\solucion{13.2}{El precio del deducible}
+\solucion{13.2}{Efecto del deducible}
 \programa{cap13}{solucion_2}
-Con la misma semilla, las tres carteras sufren exactamente las mismas pérdidas. Las diferencias se deben solo al
-deducible y no al azar.
+Con la misma semilla, las tres carteras experimentan las mismas pérdidas. Las diferencias se deben exclusivamente al deducible y no a la variación aleatoria.
 
-\solucion{13.3}{Colas pesadas}
+\solucion{13.3}{Distribuciones de cola pesada}
 \programa{cap13}{solucion_3}
-Las medias son compatibles, dado su error, pero el percentil 99 de la Pareto es mucho mayor. Dos carteras con la
-misma prima de riesgo pueden necesitar capitales muy distintos.
+Las medias son consistentes, dado su error estándar, pero el percentil 99 de la Pareto es considerablemente mayor. Dos carteras con la misma prima de riesgo pura pueden requerir niveles de capital distintos.
 
 \solucion{13.4}{Reescritura desde C++}
 \programa{cap13}{solucion_4}
-Cada siniestro es uniforme entre 1\,000 y 5\,000, así que el valor exacto es el punto medio, 3\,000. Con la semilla
-como parámetro, cualquiera puede reproducir el cálculo; con la hora, ni siquiera quien lo hizo.
+Cada siniestro tiene distribución uniforme entre \$1\,000 y \$5\,000, por lo que su esperanza es el punto medio, \$3\,000. Cuando la semilla se recibe como parámetro, el cálculo puede reproducirse; si depende de la hora
+del sistema, no es posible.
 
 \solucion{13.5}{Detección de errores}
 \begin{enumerate}
-  \item El generador se crea dentro del ciclo. Por eso todas las simulaciones son iguales.
-  \item Multiplica $N$ por un solo pago en lugar de sumar $N$ pagos distintos.
-  \item Toma la posición 4\,950 de una lista sin ordenar, que no es un percentil sino un valor cualquiera.
+  \item El generador se crea dentro del ciclo. Este error provoca que todas las simulaciones sean iguales.
+  \item Se multiplica $N$ por un solo pago en lugar de sumar $N$ pagos independientes.
+  \item Se toma el elemento de la posición 4\,950 de una lista sin ordenar, que no corresponde a un percentil.
 \end{enumerate}
 \programa{cap13}{solucion_5}
