@@ -107,6 +107,7 @@ La prima de la póliza A-002 era de \$6\,100. Después de ordenar las primas, el
 póliza deben almacenarse juntos.
 
 \section{Diccionarios}
+\label{sec:diccionarios}
 
 Un diccionario se escribe entre llaves, con parejas de la forma \codigo{clave: valor}. El acceso se realiza mediante la clave y no por la posición.
 
@@ -231,7 +232,7 @@ El cálculo del pago no se repite: \codigo{pago_poliza} obtiene los datos del co
 
 En una cartera, los errores suelen afectar a unos cuantos registros y no a la totalidad, lo que dificulta su detección. De los siguientes, solo el primero produce un mensaje.
 
-\begin{errorfrecuente}{Recorrido a partir del índice uno (procedente de C++)}
+\begin{errorfrecuente}[procedente de C++]{Recorrido a partir del índice uno}\label{err:05-indice}
 Los arreglos de C++ también inician en cero, y el programa \codigo{ArregloSiniestros.cpp} del material previo de este curso los recorre correctamente. El error ocurre al
 transcribir $X_1, \dots, X_n$ de manera literal:
 \programa{cap05}{error_indice}
@@ -239,19 +240,19 @@ Se omite el primer siniestro y se solicita uno inexistente. Python interrumpe el
 arbitrario. \textbf{Prevención:} recorrer directamente los valores, con \codigo{for X in siniestros}.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Asignación en lugar de copia}
+\begin{errorfrecuente}{Asignación en lugar de copia}\label{err:05-alias}
 \programa{cap05}{error_alias}
 La instrucción \codigo{con_aumento = primas} no crea una lista nueva, sino un segundo nombre para la misma. Toda modificación realizada con uno se refleja en el otro.
 \textbf{Prevención:} crear una copia con \codigo{list(...)} o \codigo{dict(...)} antes de modificar.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Eliminación de elementos durante el recorrido}
+\begin{errorfrecuente}{Eliminación de elementos durante el recorrido}\label{err:05-borrar}
 \programa{cap05}{error_borrar}
 Al eliminar un elemento, los siguientes se desplazan una posición y el ciclo omite uno de ellos. \textbf{Prevención:} construir una lista nueva con los elementos que se desea
 conservar.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Nombre de campo incorrecto}
+\begin{errorfrecuente}{Nombre de campo incorrecto}\label{err:05-nombre}
 \programa{cap05}{error_nombre}
 La intención era cancelar la póliza. Sin embargo, la asignación a un campo inexistente lo crea, por lo que la póliza continúa vigente y contiene un campo adicional.
 \textbf{Detección:} consultar el dato después de modificarlo. \textbf{Prevención:} realizar los cambios mediante una función que verifique la existencia del campo.

@@ -302,20 +302,20 @@ valores intermedios o cuando la incógnita es el plazo.
 Un ciclo se valida con casos pequeños cuyo resultado pueda calcularse por separado, además del caso sin iteraciones. Ninguno de los errores siguientes
 produce un mensaje.
 
-\begin{errorfrecuente}{Omisión de la última iteración}
+\begin{errorfrecuente}{Omisión de la última iteración}\label{err:03-rango}
 \programa{cap03}{error_rango}
 \codigo{range(1, n)} termina en $n-1$, por lo que se omite un periodo de intereses. El resultado es verosímil y el error puede pasar inadvertido.
 \textbf{Detección:} comparar con la expresión cerrada para un valor pequeño de $n$. \textbf{Prevención:} si el último periodo es $n$, escribir
 \codigo{n + 1}.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Valor inicial dentro del ciclo}
+\begin{errorfrecuente}{Valor inicial dentro del ciclo}\label{err:03-inicio}
 \programa{cap03}{error_inicio}
 El acumulador se reinicia en cada iteración y conserva solo la última aportación. \textbf{Detección:} el resultado es igual a un solo pago.
 \textbf{Prevención:} asignar el valor inicial antes del ciclo, sin sangría.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Ciclo \texttt{while} que no termina (procedente de C++)}
+\begin{errorfrecuente}[procedente de C++]{Ciclo \texttt{while} que no termina}\label{err:03-infinito}
 El programa \codigo{CapitalObjetivo.cpp} del material previo de este curso se ejecuta mientras el capital sea menor que el objetivo, sin verificar la tasa.
 Con una tasa igual a cero, no termina. El siguiente programa reproduce el error y lo interrumpe después de un número fijo de iteraciones:
 \programa{cap03}{error_infinito}
@@ -323,7 +323,7 @@ La instrucción \codigo{break} abandona el ciclo de manera inmediata. \textbf{Pr
 validar los datos que lo impedirían. Un programa en ejecución se detiene con \codigo{Ctrl + C}.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Instrucción \texttt{return} dentro del ciclo}
+\begin{errorfrecuente}{Instrucción \texttt{return} dentro del ciclo}\label{err:03-return}
 \programa{cap03}{error_return}
 \codigo{return} termina la función, no la iteración. El programa devuelve el resultado del primer periodo; con $n = 0$ no hay iteraciones y devuelve
 \codigo{None}. \textbf{Prevención:} alinear \codigo{return} con \codigo{for}.

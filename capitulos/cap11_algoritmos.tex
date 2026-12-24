@@ -288,7 +288,7 @@ coincidir.
 La validación de un método numérico comprende la sustitución de la solución en la ecuación original y la verificación de sus hipótesis. Los siguientes errores incluyen dos de programación y
 dos de interpretación financiera.
 
-\begin{errorfrecuente}{Descuento a partir de $t = 1$ (procedente de C++)}
+\begin{errorfrecuente}[procedente de C++]{Descuento a partir de $t = 1$}\label{err:11-periodo-cero}
 En los programas del material previo, los ciclos de capitalización inician con \codigo{for (int t = 1; ...)}, lo que es correcto en ese contexto. Si el mismo patrón se aplica a un flujo que
 incluye un pago en $t = 0$, todos los pagos se descuentan un periodo adicional:
 \programa{cap11}{error_periodo_cero}
@@ -296,19 +296,19 @@ El error no afecta a la TIR, ya que multiplicar el valor presente neto por $v$ n
 $t = 0$ sea igual a dicho pago, como lo hace uno de los doctests de \codigo{vpn}.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Tolerancia menor que la precisión disponible}
+\begin{errorfrecuente}{Tolerancia menor que la precisión disponible}\label{err:11-tolerancia}
 \programa{cap11}{error_tolerancia}
 Un \codigo{float} tiene aproximadamente 16 dígitos significativos. El intervalo alcanza una longitud que no puede reducirse y el ciclo no termina. \textbf{Prevención:} utilizar una tolerancia
 acorde con el problema. Para una tasa, $10^{-10}$ es suficiente.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Omisión del periodo de la tasa}
+\begin{errorfrecuente}{Omisión del periodo de la tasa}\label{err:11-unidades}
 \programa{cap11}{error_unidades}
 Cuando los pagos son mensuales, la TIR es una tasa mensual. Presentarla como anual subestima de manera considerable el costo del crédito. \textbf{Prevención:} indicar siempre el periodo de la
 tasa y utilizar \codigo{tasa_efectiva} para compararla con otras tasas anuales.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Selección del proyecto con mayor TIR}
+\begin{errorfrecuente}{Selección del proyecto con mayor TIR}\label{err:11-escala}
 \programa{cap11}{error_escala}
 El proyecto A tiene mayor tasa, pero B genera mayor valor porque su inversión es diez veces mayor. Si los proyectos son mutuamente excluyentes y el costo de capital es de 10\,\%, la elección
 correcta es B. \textbf{Prevención:} comparar proyectos excluyentes mediante el valor presente neto con una misma tasa, ya que la TIR no considera la escala.

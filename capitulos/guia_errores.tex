@@ -1,0 +1,114 @@
+% Guia de errores frecuentes. Parte IV del registro.
+% Cada errorfrecuente de los capitulos tiene aqui exactamente una fila:
+% make verificar lo comprueba con herramientas/guia.py.
+\newcommand{\apartadoguia}[1]{\chapter*{#1}\phantomsection
+  \addcontentsline{toc}{chapter}{#1}\markboth{#1}{}}
+
+\apartadoguia{Errores de sintaxis y tipos}
+
+Los errores estudiados en los capítulos se clasifican en dos grupos. Los del primero interrumpen el programa y producen un mensaje. Los del segundo permiten que el programa termine, pero con un resultado
+incorrecto. En esta guía se localizan a partir de su manifestación, es decir, de lo que se observa al ejecutar el programa; la explicación y la forma de prevenirlos se encuentran en la página indicada.
+
+\section*{Lectura del mensaje}
+
+Cuando se interrumpe un programa, Python muestra un informe que se lee de abajo hacia arriba. El último renglón contiene el tipo de error y su descripción. Los renglones anteriores indican el archivo y el número de
+línea en que ocurrió, así como las llamadas que condujeron a ella.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Tipo de error & Significado & Consulta \\
+\midrule
+\codigo{SyntaxError} & El texto no cumple las reglas del lenguaje. No se ejecuta ninguna instrucción & \consulta{Error}{err:02-elseif} \\
+\codigo{NameError} & El nombre no está definido en el lugar donde se utiliza & \consulta{Sección}{sec:alcance} \\
+\codigo{TypeError} & La operación no está definida para los tipos de los datos: & \\
+ & \quad texto que no se ha convertido en número & \consulta{Sección}{sec:conversion} \\
+ & \quad el símbolo \codigo{^} aplicado a decimales (con enteros no hay mensaje, sino un valor incorrecto) & \consulta{Error}{err:01-potencia} \\
+ & \quad \codigo{None} devuelto por una función sin \codigo{return} & \consulta{Error}{err:04-print} \\
+\codigo{ValueError} & El tipo es correcto, pero el valor no es admisible. Es el error que emiten las validaciones de la biblioteca & \consulta{Sección}{sec:validacion} \\
+\codigo{ZeroDivisionError} & El divisor es igual a cero & \consulta{Error}{err:01-capital-cero} \\
+\codigo{IndexError} & La posición no existe en la lista & \consulta{Error}{err:05-indice} \\
+\codigo{KeyError} & La clave no existe en el diccionario & \consulta{Sección}{sec:diccionarios} \\
+\codigo{AttributeError} & El objeto no contiene el nombre solicitado & \consulta{Error}{err:07-tapado} \\
+\codigo{ImportError} & La importación no puede completarse & \consulta{Error}{err:07-relativo} \\
+\codigo{ModuleNotFoundError} & El módulo no está instalado o su nombre es incorrecto & \consulta{Sección}{sec:distribucion} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Procedimiento de corrección}
+
+\begin{enumerate}[itemsep=2pt,parsep=0pt]
+  \item Leer el último renglón del mensaje e identificar el tipo de error.
+  \item Localizar la línea indicada. Si no contiene ningún error visible, revisar la anterior y el origen de los datos que utiliza.
+  \item Reproducir el error con el menor número posible de instrucciones y de datos.
+  \item Imprimir los valores que intervienen y su tipo, mediante \codigo{type}.
+  \item Corregir una sola causa a la vez y ejecutar de nuevo el programa.
+  \item Agregar a la función un doctest con el caso que produjo el error, de modo que no se repita sin ser advertido.
+\end{enumerate}
+
+\apartadoguia{Errores lógicos en cálculos}
+
+Un error lógico no produce ningún mensaje. Se detecta únicamente cuando el resultado se compara con un valor conocido, por lo que las siguientes comprobaciones deben formar parte de todo cálculo actuarial.
+
+\section*{Comprobaciones recomendadas}
+
+\begin{itemize}[itemsep=2pt,parsep=0pt]
+  \item \textbf{Casos inmediatos.} Con $n = 0$, el monto es igual al capital. Con $i = 0$, el valor futuro de los pagos es igual a su suma. Si $X \leq d$, el pago es cero.
+  \item \textbf{Valores frontera.} Evaluar $X = d$ y $X = u$, además de un valor por cada región.
+  \item \textbf{Cotas.} La tasa efectiva es mayor que la nominal si $m > 1$ (proposición~\ref{prop:frecuencia}) y el pago de una cartera no excede la suma de sus pagos máximos (proposición~\ref{prop:cota}).
+  \item \textbf{Dos procedimientos.} Comparar el ciclo con la expresión cerrada (proposición~\ref{prop:sn}) o la simulación con un caso de solución exacta (proposición~\ref{prop:exacta}).
+  \item \textbf{Sustitución.} Al sustituir la TIR en la ecuación~\eqref{eq:vpn}, el valor presente neto debe ser cero, salvo redondeo.
+\end{itemize}
+
+\section*{Índice por manifestación}
+
+\begin{sintomas}{Tasas, plazos y flujos}
+\sintoma{err:01-porcentaje}{La tasa o el monto excede toda magnitud razonable}
+\sintoma{err:01-parentesis}{La tasa efectiva resulta menor que la nominal}
+\sintoma{err:01-division}{Con \codigo{//}, un plazo de año y medio produce el monto de un año}
+\sintoma{err:04-entero}{Una función devuelve el mismo monto para los plazos 1 y 1.5}
+\sintoma{err:03-rango}{El monto corresponde a un periodo menos que el solicitado}
+\sintoma{err:03-inicio}{El total acumulado es igual a una sola aportación}
+\sintoma{err:04-orden}{El resultado cambia al escribir los argumentos por nombre}
+\sintoma{err:11-periodo-cero}{El valor presente neto de un solo pago en $t = 0$ difiere de dicho pago}
+\sintoma{err:11-unidades}{El costo anual de un crédito con pagos mensuales es demasiado bajo}
+\sintoma{err:11-escala}{El proyecto elegido por su TIR tiene menor valor presente neto}
+\bottomrule
+\end{sintomas}
+
+\begin{sintomas}{Contratos y carteras}
+\sintoma{err:02-orden}{El pago excede el máximo $u - d$}
+\sintoma{err:02-frontera}{Se obtiene \codigo{None} cuando la pérdida es igual al deducible}
+\sintoma{err:02-or}{Una condición se cumple con cualquier dato}
+\sintoma{err:05-alias}{Al modificar una lista cambia también otra}
+\sintoma{err:05-borrar}{Permanecen elementos que debían eliminarse}
+\sintoma{err:05-nombre}{Una modificación no tiene efecto y aparece un campo adicional}
+\bottomrule
+\end{sintomas}
+
+\begin{sintomas}{Estructura del programa}
+\sintoma{err:03-infinito}{El programa no termina y el monto no cambia}
+\sintoma{err:11-tolerancia}{Un método numérico no termina, aunque el intervalo ya no se reduce}
+\sintoma{err:03-return}{La función devuelve el resultado del primer periodo para cualquier plazo}
+\sintoma{err:04-global}{Dos llamadas idénticas producen resultados distintos}
+\sintoma{err:07-suelto}{Al importar un módulo aparecen impresiones no solicitadas}
+\sintoma{err:07-estrella}{Una variable cambia de valor después de una importación}
+\bottomrule
+\end{sintomas}
+
+\begin{sintomas}{Probabilidad y simulación}
+\sintoma{err:13-semilla}{Todas las simulaciones producen el mismo valor}
+\sintoma{err:13-multiplicar}{La media es correcta, pero la desviación estándar es excesiva}
+\sintoma{err:13-promedio}{El pago esperado difiere de la media de los pagos simulados}
+\sintoma{err:13-pocas}{El percentil 99 varía de manera importante con la semilla}
+\bottomrule
+\end{sintomas}
+
+\begin{nota}{Errores procedentes de C++}
+Los errores \ref{err:01-division}, \ref{err:02-elseif}, \ref{err:03-infinito}, \ref{err:04-entero}, \ref{err:05-indice}, \ref{err:07-suelto}, \ref{err:11-periodo-cero} y~\ref{err:13-semilla} se relacionan con el
+material previo de este curso. Son de especial interés para quienes hayan programado en ese lenguaje.
+\end{nota}
+
+El último ejercicio de cada capítulo consiste en localizar los errores de un programa y puede resolverse con apoyo de esta guía.

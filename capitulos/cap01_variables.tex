@@ -232,6 +232,7 @@ La función \codigo{type} permite consultarlo:
 \programa{cap01}{tipos}
 
 \subsection{Conversión de tipos}
+\label{sec:conversion}
 
 La función \codigo{input} solicita un dato al usuario y siempre lo devuelve como texto, aun cuando se haya escrito un
 número. Operar directamente con ese valor produce un error:
@@ -361,6 +362,7 @@ una tasa nominal de 1200\,\% convertible 0.36 veces al año. La función devuelv
 advierte del problema. El paso 1 del algoritmo es, por tanto, necesario.
 
 \section{Implementación y resultados}
+\label{sec:validacion}
 
 \begin{especificacion}{tasa_efectiva(i_m, m)}
 \codigo{i_m} & \codigo{float} & Tasa nominal anual, en forma decimal & $i^{(m)} > -m$ \\
@@ -413,19 +415,19 @@ La validación de parámetros evita algunos cálculos sin sentido, pero no todos
 que se observan con frecuencia al implementar las fórmulas del capítulo. La mayoría produce un resultado sin que Python
 emita un mensaje, por lo que se recomienda estimar el orden de magnitud antes de ejecutar un programa.
 
-\begin{errorfrecuente}{Capital inicial igual a cero}
+\begin{errorfrecuente}{Capital inicial igual a cero}\label{err:01-capital-cero}
 \programa{cap01}{error_capital_cero}
 La ecuación~\eqref{eq:def-efectiva} no está definida cuando $C_0 = 0$. \textbf{Prevención:} verificar las restricciones
 de los datos antes de efectuar una división.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Captura de la tasa como porcentaje}
+\begin{errorfrecuente}{Captura de la tasa como porcentaje}\label{err:01-porcentaje}
 \programa{cap01}{error_porcentaje}
 Una tasa de 36, es decir, de 3600\,\%, es un número admisible para Python. \textbf{Detección:} el resultado excede cualquier
 magnitud razonable. \textbf{Prevención:} capturar las tasas en forma decimal y reservar el porcentaje para la presentación.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Confusión entre los operadores de división (procedente de C++)}
+\begin{errorfrecuente}[procedente de C++]{Confusión entre los operadores de división}\label{err:01-division}
 En C++, la división entre enteros descarta la parte decimal. Por ello, el programa \codigo{SiniestrosDiscretos.cpp} del
 material previo de este curso requiere una conversión explícita:
 
@@ -440,14 +442,14 @@ La primera expresión reduce el plazo de año y medio a un año. \textbf{Prevenc
 requiera el número de periodos completos.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Uso de \texttt{\^{}} como potencia}
+\begin{errorfrecuente}{Uso de \texttt{\^{}} como potencia}\label{err:01-potencia}
 \programa{cap01}{error_potencia}
 En las hojas de cálculo, \codigo{^} denota la potencia. En Python es una operación sobre los bits de los números enteros.
 Con decimales produce un error; con enteros devuelve un valor incorrecto sin advertirlo. \textbf{Prevención:} la potencia se
 escribe \codigo{**}.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Omisión de paréntesis}
+\begin{errorfrecuente}{Omisión de paréntesis}\label{err:01-parentesis}
 \programa{cap01}{error_parentesis}
 Sin paréntesis, la potencia afecta solo al denominador. \textbf{Detección:} por la proposición~\ref{prop:frecuencia}, la tasa
 efectiva debe ser mayor que la nominal cuando $m > 1$. \textbf{Prevención:} conservar en el código todos los paréntesis de la

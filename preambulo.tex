@@ -109,8 +109,14 @@
   \begin{cajabase}{azul}{Definición \thedefinicion. #1}}{\end{cajabase}}
 \newenvironment{proposicion}[1]{\par\needspace{7\baselineskip}\refstepcounter{proposicion}%
   \begin{cajabase}{azulmedio}{Proposición \theproposicion. #1}}{\end{cajabase}}
-\newenvironment{errorfrecuente}[1]{\par\needspace{7\baselineskip}\refstepcounter{errorfrecuente}%
-  \begin{cajabase}{oro!75!black}{Error frecuente \theerrorfrecuente. #1}}{\end{cajabase}}
+% Cada error lleva \label{err:NN-nombre} y una fila en capitulos/guia_errores.tex.
+% El argumento opcional aparece en la caja, pero no en la guia.
+\makeatletter
+\newenvironment{errorfrecuente}[2][]{\par\needspace{7\baselineskip}\refstepcounter{errorfrecuente}%
+  \def\@currentlabelname{#2}%
+  \begin{cajabase}{oro!75!black}{Error frecuente \theerrorfrecuente. #2\if\relax\detokenize{#1}\relax\else\ (#1)\fi}}
+  {\end{cajabase}}
+\makeatother
 \newcommand{\ejemplo}[1]{\par\medskip\needspace{7\baselineskip}\refstepcounter{ejemplo}%
   \noindent\textbf{\color{azul}Ejemplo \theejemplo. #1.}\ }
 \newcommand{\interpretacion}[1][actuarial]{\par\medskip\needspace{3\baselineskip}%
@@ -146,3 +152,12 @@
 \renewcommand*{\l@section}{\@dottedtocline{1}{1.5em}{2.8em}}
 \renewcommand*{\l@subsection}{\@dottedtocline{2}{4.3em}{3.4em}}
 \makeatother
+
+% --- Guia de errores: el numero, el titulo y la pagina se obtienen de la etiqueta ---
+\newenvironment{sintomas}[1]{\par\medskip\needspace{8\baselineskip}%
+  \noindent\textbf{\color{azulmedio}#1}\par\nopagebreak\smallskip
+  \noindent\small\tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{58mm}rr@{}}
+  \toprule Manifestación & Error frecuente & Núm. & Pág. \\ \midrule}
+  {\endtabularx\par\medskip}
+\newcommand{\sintoma}[2]{#2 & \nameref*{#1} & \ref{#1} & \pageref{#1} \\ \addlinespace[2pt]}
+\newcommand{\consulta}[2]{#1 \ref{#2}, pág. \pageref{#2}}

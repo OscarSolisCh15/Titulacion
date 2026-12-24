@@ -322,14 +322,14 @@ El nombre del módulo, escrito antes del punto, establece el significado del sí
 La validación de una estructura condicional consiste en probar al menos un valor de cada región y todos los valores frontera. Los
 siguientes errores se detectan con ese procedimiento.
 
-\begin{errorfrecuente}{Orden incorrecto de las condiciones}
+\begin{errorfrecuente}{Orden incorrecto de las condiciones}\label{err:02-orden}
 \programa{cap02}{error_orden}
 Una pérdida de \$80\,000 satisface \codigo{X > d}, por lo que se ejecuta el primer bloque y no se evalúa la segunda condición. El
 límite del contrato nunca se aplica. \textbf{Detección:} probar un valor por cada región. \textbf{Prevención:} escribir las
 condiciones en el orden de los intervalos.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Uso de \texttt{else if} (procedente de C++)}
+\begin{errorfrecuente}[procedente de C++]{Uso de \texttt{else if}}\label{err:02-elseif}
 El programa \codigo{ClasificacionTasa.cpp} del material previo de este curso clasifica una tasa mediante \codigo{else if}. La
 transcripción literal no es válida en Python:
 \programa{cap02}{error_elseif}
@@ -337,14 +337,14 @@ Después de \codigo{else} se esperan los dos puntos. Se trata de un error de sin
 del programa. \textbf{Prevención:} utilizar \codigo{elif}.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Condición incompleta con \texttt{or}}
+\begin{errorfrecuente}{Condición incompleta con \texttt{or}}\label{err:02-or}
 \programa{cap02}{error_or}
 Python interpreta la primera condición como \codigo{(causa == "robo") or ("incendio")}. Una cadena no vacía equivale a un valor
 verdadero, de modo que la condición se cumple siempre y el programa declara cubierta una inundación. \textbf{Prevención:} escribir la
 comparación completa a cada lado del operador, como en el segundo bloque.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Valor frontera sin asignar}
+\begin{errorfrecuente}{Valor frontera sin asignar}\label{err:02-frontera}
 \programa{cap02}{error_frontera}
 Ninguna condición contempla la igualdad y los eventos no forman una partición. Cuando $X = d$ no se ejecuta ningún bloque, y una
 función que termina sin \codigo{return} devuelve \codigo{None}, el valor que Python utiliza para indicar ausencia de resultado.

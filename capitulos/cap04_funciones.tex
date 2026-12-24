@@ -115,6 +115,7 @@ Una función puede devolver varios resultados separados por comas, que se recibe
 \programa{cap04}{dos_valores}
 
 \section{Alcance de las variables}
+\label{sec:alcance}
 
 \begin{definicion}{Variable local}
 Una variable es \emph{local} a una función si se crea dentro de ella. Existe solo durante la ejecución de la función y no es accesible desde el exterior.
@@ -233,26 +234,26 @@ fraccionarios. El ciclo de la primera es el punto de partida cuando la tasa o lo
 Los errores de esta sección comparten un origen: la comunicación entre la función y el resto del programa. La información debe entrar por los parámetros y salir
 mediante \codigo{return}.
 
-\begin{errorfrecuente}{Impresión del resultado en lugar de su devolución}
+\begin{errorfrecuente}{Impresión del resultado en lugar de su devolución}\label{err:04-print}
 \programa{cap04}{error_print}
 \codigo{print} muestra un valor, pero no lo entrega al programa. Una función sin \codigo{return} devuelve \codigo{None}, y dos valores \codigo{None} no pueden
 sumarse. \textbf{Prevención:} las funciones de cálculo devuelven su resultado; la impresión corresponde al programa que las llama.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Argumentos en orden incorrecto}
+\begin{errorfrecuente}{Argumentos en orden incorrecto}\label{err:04-orden}
 \programa{cap04}{error_orden}
 En la primera llamada la tasa es 3 y el plazo, 0.10. Ambos valores son admisibles, por lo que la validación no los rechaza, y el resultado parece razonable.
 \textbf{Prevención:} escribir por nombre los argumentos que puedan confundirse.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Pérdida de la parte decimal del plazo (procedente de C++)}
+\begin{errorfrecuente}[procedente de C++]{Pérdida de la parte decimal del plazo}\label{err:04-entero}
 El programa \codigo{InteresCompuesto.cpp} del material previo de este curso declara \codigo{int periodos}. Si recibe un plazo de 1.5, C++ lo convierte en 1 sin
 interrumpir la ejecución. En Python ocurre lo mismo cuando se traduce el tipo de manera literal:
 \programa{cap04}{error_entero}
 \textbf{Prevención:} no convertir un dato a entero sin analizar el significado de la parte que se descarta. En este caso representa seis meses de intereses.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Dependencia de una variable externa}
+\begin{errorfrecuente}{Dependencia de una variable externa}\label{err:04-global}
 \programa{cap04}{error_global}
 Dos llamadas idénticas producen resultados distintos, ya que la función toma \codigo{i} del programa y su valor cambió entre ambas. Python permite leer variables
 externas y no advierte del problema. \textbf{Prevención:} incluir como parámetro toda cantidad que influya en el resultado.

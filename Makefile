@@ -10,6 +10,7 @@ verificar:
 		sh -c 's=$$(python3 -m doctest {}) || { echo "$$s"; exit 1; }'
 	@echo "Doctests: correcto"
 	@python3 herramientas/salidas.py --verificar
+	@python3 herramientas/guia.py
 
 salidas:
 	python3 herramientas/salidas.py

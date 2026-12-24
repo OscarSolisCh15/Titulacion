@@ -144,6 +144,7 @@ El número de versión \codigo{0.1.0} sigue una convención de tres componentes.
 agregan funciones; el tercero, cuando se corrigen errores. Un primer componente igual a cero indica que la biblioteca se encuentra en desarrollo.
 
 \section{Aplicación actuarial. Distribución de la biblioteca}
+\label{sec:distribucion}
 
 \ejemplo{Uso de la biblioteca en otro equipo}
 Considérese un área de inversiones que requiere calcular tasas efectivas con las mismas funciones que el área actuarial. El programa por ejecutar es el siguiente:
@@ -235,7 +236,7 @@ correctas para todos los argumentos, pero sí que cumplen los casos documentados
 Los errores de este capítulo se relacionan con los nombres: el lugar donde se definen, el contexto en que son válidos y la forma en que pueden sustituirse. Ante un comportamiento
 inesperado, conviene imprimir el valor de \codigo{__name__} del módulo importado.
 
-\begin{errorfrecuente}{Instrucciones de prueba fuera de una función (procedente de C++)}
+\begin{errorfrecuente}[procedente de C++]{Instrucciones de prueba fuera de una función}\label{err:07-suelto}
 En los programas de C++ del material previo, las pruebas se escriben en la función \codigo{main} y se ejecutan únicamente con su propio programa. Python no exige una función
 \codigo{main}, por lo que las pruebas pueden quedar fuera de toda función:
 
@@ -246,19 +247,19 @@ Al importar el módulo, la prueba también se ejecuta:
 \textbf{Prevención:} escribir dentro de \codigo{if __name__ == "__main__":} toda instrucción que no sea una definición.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Importación con asterisco}
+\begin{errorfrecuente}{Importación con asterisco}\label{err:07-estrella}
 \programa{cap07}{error_estrella}
 La instrucción incorpora todos los nombres de \codigo{math}, entre ellos \codigo{e}, la base de los logaritmos naturales, que sustituye al monto de los gastos sin advertirlo. El
 riesgo es mayor cuando las variables conservan símbolos matemáticos de una sola letra. \textbf{Prevención:} importar por nombre únicamente lo necesario.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Reutilización del nombre de un módulo}
+\begin{errorfrecuente}{Reutilización del nombre de un módulo}\label{err:07-tapado}
 \programa{cap07}{error_tapado}
 El ciclo asigna al nombre \codigo{tasas} un valor numérico y el módulo deja de ser accesible. \textbf{Prevención:} no utilizar el nombre de un módulo para una variable. Tampoco debe
 asignarse a un archivo propio el nombre de un módulo de Python, como \codigo{random.py} o \codigo{statistics.py}.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Ejecución directa de un módulo del paquete}
+\begin{errorfrecuente}{Ejecución directa de un módulo del paquete}\label{err:07-relativo}
 \programa{cap07}{error_relativo}
 La importación relativa se refiere al paquete que contiene al archivo. Un archivo ejecutado de manera directa no pertenece a ninguno. \textbf{Prevención:} reservar las importaciones
 relativas para los módulos internos y utilizar el nombre completo desde el exterior: \codigo{from actuaria_tools.tasas import ...}

@@ -44,6 +44,7 @@ pyproject.toml            Hace instalable la biblioteca (capitulo 7)
 ejemplos/capNN/           Programas de ejemplo que el libro muestra
 salidas/capNN/            Lo que imprime cada ejemplo. Se genera, no se edita
 herramientas/salidas.py   Ejecuta los ejemplos y genera o comprueba salidas/
+herramientas/guia.py      Comprueba que la guia de errores este completa
 herramientas/instalacion.sh  Prueba la instalacion en un entorno limpio
 datos/                    Tablas de mortalidad y archivos de ejemplo
 Makefile                  make verificar | make salidas | make libro | make todo
@@ -200,9 +201,17 @@ Elementos definidos en `preambulo.tex`, numerados por capítulo: entornos `defin
 `\resultado{tipo}{descripción}`), entorno `nota` («Observación») e `\interpretacion`, con
 argumento opcional: `\interpretacion[de los resultados]`.
 
-**La guía de errores frecuentes no es un apéndice separado.** Vive dentro de cada
-capítulo, junto al concepto que la produce. Al final del libro va un índice
-cruzado de dos páginas que cumple con lo comprometido en el registro.
+**Guía de errores frecuentes.** Cada error se explica dentro de su capítulo, junto al
+concepto que lo produce. La Parte IV (`capitulos/guia_errores.tex`) los reúne según su
+manifestación, con los dos apartados del registro: errores de sintaxis y tipos (producen
+mensaje) y errores lógicos en cálculos (no lo producen). Al agregar un error:
+
+- Escribir `\begin{errorfrecuente}{Título}\label{err:NN-nombre}`; si viene de C++,
+  `\begin{errorfrecuente}[procedente de C++]{Título}...` e incluirlo en la observación
+  final de la guía.
+- Agregar su fila en la guía: `\sintoma{err:NN-nombre}{lo que se observa}` o
+  `\consulta{Error}{err:NN-nombre}`. El número, el título y la página salen de la etiqueta.
+- `make verificar` falla si un error no está en la guía exactamente una vez.
 
 ---
 

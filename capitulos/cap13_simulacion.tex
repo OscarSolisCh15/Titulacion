@@ -254,25 +254,25 @@ aproximadamente 5 de cada 100 muestras. Para distinguir entre ambas posibilidade
 
 La proporción es consistente con el nivel de confianza, lo que respalda la implementación. No es metodológicamente aceptable sustituir la semilla porque el resultado obtenido con ella sea desfavorable.
 
-\begin{errorfrecuente}{Inicialización del generador dentro del ciclo (procedente de C++)}
+\begin{errorfrecuente}[procedente de C++]{Inicialización del generador dentro del ciclo}\label{err:13-semilla}
 En los programas del material previo, \codigo{srand(time(0))} aparece una sola vez, antes del ciclo. Al reescribirlos, la instrucción equivalente puede colocarse por descuido en su interior:
 \programa{cap13}{error_semilla}
 La sucesión se reinicia en cada iteración y se obtiene siempre el mismo siniestro. \textbf{Prevención:} crear el generador una sola vez y entregarlo como argumento.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Producto en lugar de suma}
+\begin{errorfrecuente}{Producto en lugar de suma}\label{err:13-multiplicar}
 \programa{cap13}{error_multiplicar}
 La expresión $N \cdot Y$ supone que todos los siniestros del periodo tienen el mismo monto. La media es prácticamente igual, por lo que el error puede pasar inadvertido, pero la desviación estándar aumenta de
 manera considerable. \textbf{Prevención:} generar un pago por cada siniestro y comparar la varianza con la proposición~\ref{prop:media}.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Aplicación del contrato a la pérdida media}
+\begin{errorfrecuente}{Aplicación del contrato a la pérdida media}\label{err:13-promedio}
 \programa{cap13}{error_promedio}
 El pago correspondiente a la pérdida media no es igual al pago medio, ya que la función de pago no es lineal. En general, $E[g(X)] \neq g(E[X])$. \textbf{Prevención:} aplicar el contrato a cada pérdida y promediar
 después.
 \end{errorfrecuente}
 
-\begin{errorfrecuente}{Estimación de percentiles extremos con pocas simulaciones}
+\begin{errorfrecuente}{Estimación de percentiles extremos con pocas simulaciones}\label{err:13-pocas}
 \programa{cap13}{error_pocas}
 Con 50 simulaciones, el percentil 99 coincide con el máximo de la muestra y varía de manera importante con la semilla. \textbf{Prevención:} utilizar un número mayor de simulaciones que el requerido para la media y
 repetir el cálculo con varias semillas.
